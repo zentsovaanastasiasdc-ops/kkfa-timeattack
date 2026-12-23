@@ -665,6 +665,10 @@
       }
 
       try {
+        // Сбрасываем данные предыдущего сезона, чтобы при пустой таблице не оставались старые пилоты
+        state.seasonRows = [];
+        state.stageRows = {};
+
         const [seasonRes, stageRes, schedRes, calRes] = await Promise.allSettled([
           fetchSheetRows(sheetId, 'личный'),
           fetchSheetRows(sheetId, state.activeStage),
@@ -823,6 +827,9 @@
       const empty = document.getElementById('seasonEmptyState');
       if (!rows.length) {
         tbody.innerHTML = '';
+        empty.textContent = state.seasonRows.length === 0
+          ? `Данные сезона ${state.season} пока не добавлены.`
+          : 'По вашему запросу пилоты не найдены.';
         empty.classList.remove('hidden');
         return;
       }
@@ -847,7 +854,10 @@
     function renderStageTable() {
       const q = clean(document.getElementById('stageSearch').value || '');
       const selectedClass = clean(state.stageClass);
-      const source = state.stageRows[state.activeStage] || FALLBACK_STAGE_DATA;
+      const hasStageData = Boolean(state.stageRows[state.activeStage]);
+      const source = hasStageData
+        ? state.stageRows[state.activeStage]
+        : (state.isLive ? [] : FALLBACK_STAGE_DATA);
       let rows = source.filter(r =>
         (state.stageClass === 'Все' || clean(r.cls).includes(selectedClass)) &&
         (!q || clean(r.driver).includes(q) || clean(r.car).includes(q) || clean(r.num).includes(q))
@@ -861,6 +871,9 @@
       const empty = document.getElementById('stageEmptyState');
       if (!rows.length) {
         tbody.innerHTML = '';
+        empty.textContent = source.length === 0
+          ? `Данные этапа «${state.activeStage}» (сезон ${state.season}) пока не добавлены.`
+          : 'По вашему запросу результаты не найдены.';
         empty.classList.remove('hidden');
         return;
       }
