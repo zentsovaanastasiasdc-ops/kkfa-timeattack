@@ -191,9 +191,6 @@
       <button data-tab="stages" onclick="switchTab('stages')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
         Этапы (1–5 и ФИНАЛ)
       </button>
-      <button data-tab="teams" onclick="switchTab('teams')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
-        Команды
-      </button>
       <button data-tab="schedule" onclick="switchTab('schedule')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
         Расписание
       </button>
@@ -221,19 +218,19 @@
           <span id="seasonCountBadge" class="text-[11px] text-slate-400 tabular-nums"></span>
         </div>
         <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left border-collapse min-w-[700px]">
+          <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
               <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
                 <th class="py-3 px-3 text-center w-14">Место</th>
                 <th class="py-3 px-3">Пилот</th>
                 <th class="py-3 px-3">Класс</th>
                 <th class="py-3 px-3">Автомобиль</th>
-                <th class="py-3 px-2 text-center">Э1</th>
-                <th class="py-3 px-2 text-center">Э2</th>
-                <th class="py-3 px-2 text-center">Э3</th>
-                <th class="py-3 px-2 text-center">Э4</th>
-                <th class="py-3 px-2 text-center">Э5</th>
-                <th class="py-3 px-2 text-center">ФИНАЛ</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">1 этап</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">2 этап</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">3 этап</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">4 этап</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">5 этап</th>
+                <th class="py-3 px-2 text-center whitespace-nowrap">ФИНАЛ</th>
                 <th class="py-3 px-4 text-right text-white">Очки</th>
               </tr>
             </thead>
@@ -291,43 +288,7 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: КОМАНДЫ -->
-    <section id="tab-teams" class="tab-panel hidden space-y-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 class="text-sm font-bold text-slate-200">Командный зачёт (вкладка «1 команды»)</h2>
-        <div class="relative w-full sm:w-72 shrink-0">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-          </svg>
-          <input id="teamSearch" type="text" oninput="renderTeamsTable()" placeholder="Поиск команды или пилота…"
-            class="w-full pl-9 pr-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500 transition-colors" />
-        </div>
-      </div>
-
-      <div class="bg-card border subtle-border rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left border-collapse min-w-[680px]">
-            <thead>
-              <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
-                <th class="py-3 px-3 text-center w-14">Место</th>
-                <th class="py-3 px-3">Команда</th>
-                <th class="py-3 px-3">Состав пилотов</th>
-                <th class="py-3 px-2 text-center">Э1</th>
-                <th class="py-3 px-2 text-center">Э2</th>
-                <th class="py-3 px-2 text-center">Э3</th>
-                <th class="py-3 px-2 text-center">Э4</th>
-                <th class="py-3 px-2 text-center">Э5</th>
-                <th class="py-3 px-2 text-center">ФИНАЛ</th>
-                <th class="py-3 px-4 text-right text-white">Итого</th>
-              </tr>
-            </thead>
-            <tbody id="teamsTableBody" class="divide-y divide-white/[0.06] text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ВКЛАДКА 4: РАСПИСАНИЕ -->
+    <!-- ВКЛАДКА 3: РАСПИСАНИЕ -->
     <section id="tab-schedule" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -341,7 +302,7 @@
       <div id="scheduleTimeline" class="space-y-2.5"></div>
     </section>
 
-    <!-- ВКЛАДКА 5: КАЛЕНДАРЬ -->
+    <!-- ВКЛАДКА 4: КАЛЕНДАРЬ -->
     <section id="tab-calendar" class="tab-panel hidden space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 id="calendarTitle" class="text-sm font-bold text-slate-100">Календарь сезона 2026</h2>
@@ -393,7 +354,7 @@
         </div>
         <div class="bg-surface/70 border subtle-border rounded-xl p-3.5 text-[11px] text-slate-300 space-y-1">
           <div class="font-bold text-white">Используемые публичные вкладки:</div>
-          <div><code class="text-blue-300">личный</code>, <code class="text-blue-300">ФИНАЛ</code>, <code class="text-blue-300">5 этап</code>, <code class="text-blue-300">4 этап</code>, <code class="text-blue-300">3 этап</code>, <code class="text-blue-300">2 этап</code>, <code class="text-blue-300">1 этап</code>, <code class="text-blue-300">1 команды</code></div>
+          <div><code class="text-blue-300">личный</code>, <code class="text-blue-300">ФИНАЛ</code>, <code class="text-blue-300">5 этап</code>, <code class="text-blue-300">4 этап</code>, <code class="text-blue-300">3 этап</code>, <code class="text-blue-300">2 этап</code>, <code class="text-blue-300">1 этап</code></div>
           <div class="text-slate-400 pt-1">Чтобы сайт подтягивал свежие данные автоматически, в Google Таблице должен быть открыт доступ на просмотр по ссылке.</div>
         </div>
         <div id="settingsMsg" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
@@ -434,7 +395,7 @@
       { sheet: '3 этап', label: '3 этап', date: '05.09.2026', track: 'Усть-Лабинск, СТК Пилот', status: 'Завершён' },
       { sheet: '4 этап', label: '4 этап', date: '05–06.09.2026', track: 'Усть-Лабинск, СТК Пилот', status: 'Завершён' },
       { sheet: '5 этап', label: '5 этап', date: '04–05.10.2026', track: 'Усть-Лабинск, СТК Пилот', status: 'Завершён' },
-      { sheet: 'ФИНАЛ', label: 'ФИНАЛ', date: '22.11.2026', track: 'Усть-Лабинск, СТК Пилот', status: 'Завершён' },
+      { sheet: 'ФИНАЛ', label: 'ФИНАЛ', date: '08.11.2026', track: 'Усть-Лабинск, СТК Пилот', status: 'Завершён' },
     ];
 
     const RACE_DAY_SCHEDULE = [
@@ -445,7 +406,7 @@
       { time: '10:40 – 12:10', title: 'СУ-1 (Первая зачётная попытка)', desc: 'Старт по стартовым номерам согласно стартовой ведомости' },
       { time: '12:20 – 13:50', title: 'СУ-2 (Вторая зачётная попытка)', desc: 'Промежуточный перерыв на осмотр трассы между классами' },
       { time: '14:15 – 15:45', title: 'СУ-3 (Финальная зачётная попытка)', desc: 'Определяет итоговое лучшее время и распределение очков этапа' },
-      { time: '16:15', title: 'Публикация итоговых результатов и награждение', desc: 'Подиум для классов Анлим, ГТ, Турбо Сток, Стандарт 2, Стандарт 1, Спорт и командного зачёта' },
+      { time: '16:15', title: 'Публикация итоговых результатов и награждение', desc: 'Подиум для классов Анлим, ГТ, Турбо Сток, Стандарт 2, Стандарт 1 и Спорт' },
     ];
 
     // =============================================
@@ -489,12 +450,6 @@
       { driver: 'Павел Голик', cls: 'Стандарт 1', car: 'Hyundai Solaris', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
     ];
 
-    const FALLBACK_TEAMS_DATA = [
-      { team: 'Insanity Racing', pilots: 'Данил Згонников, Виктор Дух', e1: 36, e2: 36, e3: 43, e4: 43, e5: 36, fin: 36, total: 230 },
-      { team: 'N-motorsport', pilots: 'Давид Шихман', e1: 25, e2: 18, e3: 25, e4: 25, e5: 18, fin: 25, total: 136 },
-      { team: 'AUDIBANDA', pilots: 'Гойджаев', e1: 18, e2: 20, e3: 15, e4: 18, e5: 20, fin: 15, total: 106 },
-    ];
-
     // =============================================
     // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
     // =============================================
@@ -508,7 +463,6 @@
       lastSync: null,
       seasonRows: [...FALLBACK_SEASON_DATA],
       stageRows: {},
-      teamRows: [...FALLBACK_TEAMS_DATA],
     };
 
     function getSheetIds() {
@@ -591,7 +545,7 @@
       const limit = Math.min(rows.length, 15);
       for (let i = 0; i < limit; i++) {
         const joined = clean(rows[i].join(' '));
-        if (joined.includes('фамили') || joined.includes('пилот') || joined.includes('участник') || joined.includes('ст.№') || joined.includes('команд')) {
+        if (joined.includes('фамили') || joined.includes('пилот') || joined.includes('участник') || joined.includes('ст.№')) {
           return i;
         }
       }
@@ -679,11 +633,11 @@
       const iDriver = findCol(headers, ['пилот', 'фио', 'участник']);
       const iCls = findCol(headers, ['зачет', 'групп', 'класс']);
       const iCar = findCol(headers, ['марк', 'авто', 'машин']);
-      const iE1 = findCol(headers, ['1 эт', 'э1']);
-      const iE2 = findCol(headers, ['2 эт', 'э2']);
-      const iE3 = findCol(headers, ['3 эт', 'э3']);
-      const iE4 = findCol(headers, ['4 эт', 'э4']);
-      const iE5 = findCol(headers, ['5 эт', 'э5']);
+      const iE1 = findCol(headers, ['1 этап', '1 эт', 'э1']);
+      const iE2 = findCol(headers, ['2 этап', '2 эт', 'э2']);
+      const iE3 = findCol(headers, ['3 этап', '3 эт', 'э3']);
+      const iE4 = findCol(headers, ['4 этап', '4 эт', 'э4']);
+      const iE5 = findCol(headers, ['5 этап', '5 эт', 'э5']);
       const iFin = findCol(headers, ['финал']);
       const iTotal = findCol(headers, ['общий', 'итог', 'всего', 'очк', 'сумм']);
 
@@ -734,35 +688,6 @@
       return mapped.length ? mapped : null;
     }
 
-    function mapTeamsCsv(rows) {
-      if (rows.length < 2) return null;
-      const hIdx = findHeaderRowIndex(rows);
-      const headers = rows[hIdx];
-      const iTeam = findCol(headers, ['команд', 'назван']);
-      const iPilots = findCol(headers, ['пилот', 'состав', 'участник']);
-      const iE1 = findCol(headers, ['1 эт', 'э1']);
-      const iE2 = findCol(headers, ['2 эт', 'э2']);
-      const iE3 = findCol(headers, ['3 эт', 'э3']);
-      const iE4 = findCol(headers, ['4 эт', 'э4']);
-      const iE5 = findCol(headers, ['5 эт', 'э5']);
-      const iFin = findCol(headers, ['финал']);
-      const iTotal = findCol(headers, ['общий', 'итог', 'всего', 'очк', 'сумм']);
-
-      const mapped = rows.slice(hIdx + 1).map(r => ({
-        team: iTeam !== -1 ? (r[iTeam] || '').trim() : '',
-        pilots: iPilots !== -1 ? (r[iPilots] || '—').trim() : '—',
-        e1: iE1 !== -1 ? (r[iE1] || '—') : '—',
-        e2: iE2 !== -1 ? (r[iE2] || '—') : '—',
-        e3: iE3 !== -1 ? (r[iE3] || '—') : '—',
-        e4: iE4 !== -1 ? (r[iE4] || '—') : '—',
-        e5: iE5 !== -1 ? (r[iE5] || '—') : '—',
-        fin: iFin !== -1 ? (r[iFin] || '—') : '—',
-        total: iTotal !== -1 ? (parseFloat(String(r[iTotal]).replace(',', '.')) || 0) : 0,
-      })).filter(x => x.team && x.team.length > 1 && !clean(x.team).includes('команд'));
-
-      return mapped.length ? mapped : null;
-    }
-
     async function refreshAllData() {
       const icon = document.getElementById('refreshIcon');
       icon.classList.add('animate-spin-fast');
@@ -776,7 +701,6 @@
       if (!sheetId) {
         state.isLive = false;
         state.seasonRows = [...FALLBACK_SEASON_DATA];
-        state.teamRows = [...FALLBACK_TEAMS_DATA];
         state.stageRows = {};
         updateStatusUI(false, `Сезон ${state.season}: ссылка на таблицу не задана. Показаны демо-данные.`);
         renderAll();
@@ -785,10 +709,9 @@
       }
 
       try {
-        const [seasonRes, stageRes, teamsRes] = await Promise.allSettled([
+        const [seasonRes, stageRes] = await Promise.allSettled([
           fetchSheetRows(sheetId, 'личный'),
           fetchSheetRows(sheetId, state.activeStage),
-          fetchSheetRows(sheetId, '1 команды'),
         ]);
 
         let liveSuccess = false;
@@ -799,10 +722,6 @@
         if (stageRes.status === 'fulfilled') {
           const parsed = mapStageCsv(stageRes.value);
           if (parsed) { state.stageRows[state.activeStage] = parsed; liveSuccess = true; }
-        }
-        if (teamsRes.status === 'fulfilled') {
-          const parsed = mapTeamsCsv(teamsRes.value);
-          if (parsed) { state.teamRows = parsed; liveSuccess = true; }
         }
 
         if (liveSuccess) {
@@ -815,7 +734,6 @@
       } catch {
         state.isLive = false;
         state.seasonRows = [...FALLBACK_SEASON_DATA];
-        state.teamRows = [...FALLBACK_TEAMS_DATA];
         updateStatusUI(false, 'Показаны демо-данные при ошибке CORS/доступа. Откройте доступ на просмотр по ссылке в Google Таблице.');
       }
 
@@ -991,28 +909,6 @@
         </tr>`).join('');
     }
 
-    function renderTeamsTable() {
-      const q = clean(document.getElementById('teamSearch').value || '');
-      let rows = state.teamRows.filter(r =>
-        !q || clean(r.team).includes(q) || clean(r.pilots).includes(q)
-      );
-      rows.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
-
-      document.getElementById('teamsTableBody').innerHTML = rows.map((r, i) => `
-        <tr class="hover:bg-surface/60 transition-colors">
-          <td class="py-3 px-3 text-center">${medalBadge(i + 1)}</td>
-          <td class="py-3 px-3 font-bold text-white whitespace-nowrap">${esc(r.team)}</td>
-          <td class="py-3 px-3 text-xs text-slate-300">${esc(r.pilots)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e1)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e2)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e3)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e4)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e5)}</td>
-          <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.fin)}</td>
-          <td class="py-3 px-4 text-right font-extrabold text-white text-base tabular-nums">${esc(r.total)}</td>
-        </tr>`).join('');
-    }
-
     function renderSchedule() {
       document.getElementById('scheduleTimeline').innerHTML = RACE_DAY_SCHEDULE.map(item => `
         <div class="bg-card border subtle-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5">
@@ -1052,7 +948,6 @@
       renderClassPills('stageClassFilters', state.stageClass, 'setStageClass');
       renderSeasonTable();
       renderStageTable();
-      renderTeamsTable();
     }
 
     // =============================================
