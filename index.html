@@ -44,7 +44,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Плавный скроллбар для мобильных таблиц */
     .custom-scroll::-webkit-scrollbar {
       height: 6px;
       width: 6px;
@@ -104,7 +103,6 @@
           <path d="M4 33H24L28 24H162L156 38H188L192 28H214V38H194L188 48H150L154 38H22L18 46H2L4 33Z" fill="#1A202E" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
           <text x="16" y="30" fill="#1D63FF" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="-1.5">KKFA</text>
           <text x="16" y="30" fill="none" stroke="#93C5FD" stroke-width="0.6" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="-1.5">KKFA</text>
-          <!-- Секундомер -->
           <circle cx="138" cy="21" r="14" fill="#F8FAFC" stroke="#0B0E14" stroke-width="2.5"/>
           <rect x="135" y="3" width="6" height="4" rx="1" fill="#0B0E14"/>
           <line x1="148" y1="8" x2="152" y2="5" stroke="#0B0E14" stroke-width="2.5" stroke-linecap="round"/>
@@ -114,7 +112,6 @@
           <line x1="146.5" y1="21" x2="149" y2="21" stroke="#0B0E14" stroke-width="1.5"/>
           <line x1="138" y1="21" x2="145" y2="13" stroke="#E63946" stroke-width="2.2" stroke-linecap="round"/>
           <circle cx="138" cy="21" r="2" fill="#0B0E14"/>
-          <!-- Плашки -->
           <rect x="20" y="31" width="132" height="16" rx="3" transform="skewX(-12)" fill="#0B0E14" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
           <text x="23" y="43.5" fill="#F8FAFC" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="13.5" letter-spacing="0.4">TIME ATTACK</text>
           <rect x="88" y="46" width="98" height="12" rx="2.5" transform="skewX(-12)" fill="#E63946"/>
@@ -126,9 +123,8 @@
         </div>
       </a>
 
-      <!-- Правый блок: выбор сезона + кнопка Google Таблиц -->
+      <!-- Правый блок -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
-        <!-- Выпадающий список сезонов -->
         <div class="relative">
           <select id="seasonSelect" onchange="changeSeason(this.value)" aria-label="Выбор сезона"
             class="appearance-none bg-surface hover:bg-[#232B3D] border subtle-border rounded-xl pl-2.5 sm:pl-3 pr-7 sm:pr-8 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white cursor-pointer focus:outline-none focus:border-cobalt transition-colors">
@@ -141,7 +137,6 @@
           </svg>
         </div>
 
-        <!-- Кнопка настроек Google Таблиц -->
         <button onclick="openSettingsModal()" aria-label="Настроить Google Таблицы" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs font-semibold text-slate-100 transition-colors shrink-0">
           <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span class="hidden sm:inline">Настроить Google Таблицы</span>
@@ -157,7 +152,7 @@
   <!-- ОСНОВНОЙ КОНТЕНТ -->
   <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
 
-    <!-- ПЛАШКА СТАТУСА СИНХРОНИЗАЦИИ И КНОПКА ОБНОВИТЬ -->
+    <!-- ПЛАШКА СТАТУСА СИНХРОНИЗАЦИИ -->
     <section class="bg-card border subtle-border rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
         <span id="seasonBadge" class="inline-flex items-center gap-1.5 w-fit px-2.5 py-1 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[11px] font-bold uppercase tracking-wider">
@@ -188,7 +183,7 @@
       </div>
     </section>
 
-    <!-- ГЛАВНАЯ НАВИГАЦИЯ (5 ВКЛАДОК) -->
+    <!-- ГЛАВНАЯ НАВИГАЦИЯ -->
     <nav class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll p-1.5 bg-[#121721] border border-white/10 rounded-xl scroll-smooth" aria-label="Разделы чемпионата">
       <button data-tab="season" onclick="switchTab('season')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
         Сезон (Общий зачёт)
@@ -207,7 +202,7 @@
       </button>
     </nav>
 
-    <!-- ВКЛАДКА 1: СЕЗОН (ОБЩИЙ ЗАЧЁТ) -->
+    <!-- ВКЛАДКА 1: СЕЗОН (ОБЩИЙ ЗАЧЁТ) — БЕЗ СТ.№ И КОМАНДЫ -->
     <section id="tab-season" class="tab-panel space-y-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div id="seasonClassFilters" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pb-0.5 scroll-smooth"></div>
@@ -215,7 +210,7 @@
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
-          <input id="seasonSearch" type="text" oninput="renderSeasonTable()" placeholder="Поиск: фамилия, авто, ст.№, команда…"
+          <input id="seasonSearch" type="text" oninput="renderSeasonTable()" placeholder="Поиск: фамилия, авто…"
             class="w-full pl-9 pr-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500 transition-colors" />
         </div>
       </div>
@@ -226,15 +221,13 @@
           <span id="seasonCountBadge" class="text-[11px] text-slate-400 tabular-nums"></span>
         </div>
         <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left border-collapse min-w-[820px]">
+          <table class="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
                 <th class="py-3 px-3 text-center w-14">Место</th>
-                <th class="py-3 px-2 text-center w-14">Ст.№</th>
                 <th class="py-3 px-3">Пилот</th>
                 <th class="py-3 px-3">Класс</th>
                 <th class="py-3 px-3">Автомобиль</th>
-                <th class="py-3 px-3">Команда</th>
                 <th class="py-3 px-2 text-center">Э1</th>
                 <th class="py-3 px-2 text-center">Э2</th>
                 <th class="py-3 px-2 text-center">Э3</th>
@@ -253,21 +246,19 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 2: ЭТАПЫ (1–5 И ФИНАЛ) -->
+    <!-- ВКЛАДКА 2: ЭТАПЫ (1–5 И ФИНАЛ) — БЕЗ КОМАНДЫ -->
     <section id="tab-stages" class="tab-panel hidden space-y-3.5">
-      <!-- Пилюли выбора этапа -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div id="stageSelectorPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pb-0.5 scroll-smooth"></div>
         <div class="relative w-full lg:w-80 shrink-0">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
           </svg>
-          <input id="stageSearch" type="text" oninput="renderStageTable()" placeholder="Поиск: фамилия, авто, ст.№, команда…"
+          <input id="stageSearch" type="text" oninput="renderStageTable()" placeholder="Поиск: фамилия, авто, ст.№…"
             class="w-full pl-9 pr-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500 transition-colors" />
         </div>
       </div>
 
-      <!-- Фильтр по классам -->
       <div id="stageClassFilters" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pb-0.5 scroll-smooth"></div>
 
       <div class="bg-card border subtle-border rounded-2xl overflow-hidden">
@@ -276,7 +267,7 @@
           <span id="stageCountBadge" class="text-[11px] text-slate-400 tabular-nums"></span>
         </div>
         <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left border-collapse min-w-[920px]">
+          <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
               <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
                 <th class="py-3 px-3 text-center w-14">Место</th>
@@ -284,7 +275,6 @@
                 <th class="py-3 px-3">Пилот</th>
                 <th class="py-3 px-3">Класс</th>
                 <th class="py-3 px-3">Автомобиль</th>
-                <th class="py-3 px-3">Команда</th>
                 <th class="py-3 px-2.5 text-center">СУ-1</th>
                 <th class="py-3 px-2.5 text-center">СУ-2</th>
                 <th class="py-3 px-2.5 text-center">СУ-3</th>
@@ -337,7 +327,7 @@
       </div>
     </section>
 
-    <!-- ВКЛАДКА 4: РАСПИСАНИЕ ГОНОЧНОГО ДНЯ -->
+    <!-- ВКЛАДКА 4: РАСПИСАНИЕ -->
     <section id="tab-schedule" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -351,7 +341,7 @@
       <div id="scheduleTimeline" class="space-y-2.5"></div>
     </section>
 
-    <!-- ВКЛАДКА 5: КАЛЕНДАРЬ СЕЗОНА -->
+    <!-- ВКЛАДКА 5: КАЛЕНДАРЬ -->
     <section id="tab-calendar" class="tab-panel hidden space-y-3.5">
       <div class="flex items-center justify-between">
         <h2 id="calendarTitle" class="text-sm font-bold text-slate-100">Календарь сезона 2026</h2>
@@ -370,7 +360,7 @@
     </div>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКА GOOGLE ТАБЛИЦ ПО СЕЗОНАМ -->
+  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКА GOOGLE ТАБЛИЦ -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="bg-card border subtle-border rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b subtle-border flex items-center justify-between">
@@ -404,7 +394,7 @@
         <div class="bg-surface/70 border subtle-border rounded-xl p-3.5 text-[11px] text-slate-300 space-y-1">
           <div class="font-bold text-white">Используемые публичные вкладки:</div>
           <div><code class="text-blue-300">личный</code>, <code class="text-blue-300">ФИНАЛ</code>, <code class="text-blue-300">5 этап</code>, <code class="text-blue-300">4 этап</code>, <code class="text-blue-300">3 этап</code>, <code class="text-blue-300">2 этап</code>, <code class="text-blue-300">1 этап</code>, <code class="text-blue-300">1 команды</code></div>
-          <div class="text-slate-400 pt-1">Вкладки с заявками намеренно игнорируются. Чтобы сайт подтягивал свежие данные автоматически, в Google Таблице должен быть открыт доступ на просмотр по ссылке.</div>
+          <div class="text-slate-400 pt-1">Чтобы сайт подтягивал свежие данные автоматически, в Google Таблице должен быть открыт доступ на просмотр по ссылке.</div>
         </div>
         <div id="settingsMsg" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
       </div>
@@ -427,7 +417,7 @@
 
   <script>
     // =============================================
-    // 1. КОНФИГУРАЦИЯ СЕЗОНОВ И РЕАЛЬНЫЙ ID ТАБЛИЦЫ
+    // 1. КОНФИГУРАЦИЯ СЕЗОНОВ И ID ТАБЛИЦЫ
     // =============================================
     const DEFAULT_SHEET_IDS = {
       '2026': '1jN359jSG1u3ahNrOS_lt3OUTT5DDKWbiU_n4DuB_lbM',
@@ -459,32 +449,44 @@
     ];
 
     // =============================================
-    // 2. ПРЕДЗАГРУЖЕННЫЕ РЕАЛЬНЫЕ ДЕМО-ДАННЫЕ (FALLBACK)
+    // 2. РЕЗЕРВНЫЕ ДЕМО-ДАННЫЕ (FALLBACK)
     // =============================================
     const FALLBACK_STAGE_DATA = [
-      { num: '3', driver: 'Владимир Семкин', cls: 'Анлим', car: 'Honda Civic', team: 'Личный зачёт', su1: '00:48,62', su2: '00:48,08', su3: '00:48,31', best: '00:48,08', pts: 25 },
-      { num: '1', driver: 'Данил Згонников', cls: 'Анлим', car: 'Mitsubishi Lancer', team: 'Insanity Racing', su1: '00:49,14', su2: '00:48,79', su3: '00:48,55', best: '00:48,55', pts: 18 },
-      { num: '45', driver: 'Даниил Руднев', cls: 'Анлим', car: 'Mitsubishi Lancer', team: 'Личный зачёт', su1: '00:49,80', su2: '00:49,32', su3: '00:49,11', best: '00:49,11', pts: 15 },
-      { num: '4', driver: 'Сергей Аносов', cls: 'ГТ', car: 'Toyota Supra A90 / BMW M2 Competition', team: 'Личный зачёт', su1: '00:49,95', su2: '00:49,40', su3: '00:49,28', best: '00:49,28', pts: 25 },
-      { num: '33', driver: 'Виктор Дух', cls: 'ГТ', car: 'Toyota Supra A90', team: 'Insanity Racing', su1: '00:50,41', su2: '00:49,88', su3: '00:49,64', best: '00:49,64', pts: 18 },
-      { num: '7', driver: 'Давид Шихман', cls: 'Турбо Сток', car: 'BMW M140i', team: 'Личный зачёт', su1: '00:51,12', su2: '00:50,74', su3: '00:50,91', best: '00:50,74', pts: 25 },
-      { num: '24', driver: 'Дмитрий Микитич', cls: 'Спорт', car: 'Peugeot 208Gti', team: 'Личный зачёт', su1: '00:52,05', su2: '00:51,63', su3: '00:51,48', best: '00:51,48', pts: 25 },
-      { num: '79', driver: 'Алексей Фролов', cls: 'Стандарт 2', car: 'Subaru BRZ', team: 'Личный зачёт', su1: '00:52,84', su2: '00:52,31', su3: '00:52,55', best: '00:52,31', pts: 25 },
-      { num: '14', driver: 'Денис Дикий', cls: 'Стандарт 2', car: 'Suzuki Swift Sport', team: 'Личный зачёт', su1: '00:53,40', su2: '00:52,92', su3: '00:53,10', best: '00:52,92', pts: 18 },
-      { num: '54', driver: 'Алексей Паненко', cls: 'Стандарт 2', car: 'BMW 320d', team: 'Личный зачёт', su1: '00:53,95', su2: '00:53,44', su3: '00:53,27', best: '00:53,27', pts: 15 },
+      { num: '3', driver: 'Владимир Семкин', cls: 'Анлим', car: 'Honda Civic', su1: '00:48,62', su2: '00:48,08', su3: '00:48,31', best: '00:48,08', pts: 25 },
+      { num: '1', driver: 'Данил Згонников', cls: 'Анлим', car: 'Mitsubishi Lancer', su1: '00:49,14', su2: '00:48,79', su3: '00:48,55', best: '00:48,55', pts: 18 },
+      { num: '45', driver: 'Даниил Руднев', cls: 'Анлим', car: 'Mitsubishi Lancer', su1: '00:49,80', su2: '00:49,32', su3: '00:49,11', best: '00:49,11', pts: 15 },
+      { num: '4', driver: 'Сергей Аносов', cls: 'ГТ', car: 'Toyota Supra A90 / BMW M2 Competition', su1: '00:49,95', su2: '00:49,40', su3: '00:49,28', best: '00:49,28', pts: 25 },
+      { num: '33', driver: 'Виктор Дух', cls: 'ГТ', car: 'Toyota Supra A90', su1: '00:50,41', su2: '00:49,88', su3: '00:49,64', best: '00:49,64', pts: 18 },
+      { num: '19', driver: 'Мурад Курбанов', cls: 'ГТ', car: 'Porsche Cayman S', su1: '00:50,90', su2: '00:50,55', su3: '00:50,40', best: '00:50,40', pts: 15 },
+      { num: '7', driver: 'Давид Шихман', cls: 'Турбо Сток', car: 'BMW M140i', su1: '00:51,12', su2: '00:50,74', su3: '00:50,91', best: '00:50,74', pts: 25 },
+      { num: '28', driver: 'Артём Чвалюк', cls: 'Турбо Сток', car: 'Volkswagen Golf R', su1: '00:51,60', su2: '00:51,25', su3: '00:51,38', best: '00:51,25', pts: 18 },
+      { num: '24', driver: 'Дмитрий Микитич', cls: 'Спорт', car: 'Peugeot 208Gti', su1: '00:52,05', su2: '00:51,63', su3: '00:51,48', best: '00:51,48', pts: 25 },
+      { num: '61', driver: 'Андрей Воронов', cls: 'Спорт', car: 'Lada Kalina Sport', su1: '00:52,70', su2: '00:52,18', su3: '00:52,30', best: '00:52,18', pts: 18 },
+      { num: '79', driver: 'Алексей Фролов', cls: 'Стандарт 2', car: 'Subaru BRZ', su1: '00:52,84', su2: '00:52,31', su3: '00:52,55', best: '00:52,31', pts: 25 },
+      { num: '14', driver: 'Денис Дикий', cls: 'Стандарт 2', car: 'Suzuki Swift Sport', su1: '00:53,40', su2: '00:52,92', su3: '00:53,10', best: '00:52,92', pts: 18 },
+      { num: '54', driver: 'Алексей Паненко', cls: 'Стандарт 2', car: 'BMW 320d', su1: '00:53,95', su2: '00:53,44', su3: '00:53,27', best: '00:53,27', pts: 15 },
+      { num: '11', driver: 'Эммануил Фараджев', cls: 'Стандарт 1', car: 'Lada Granta Sport', su1: '00:54,12', su2: '00:53,75', su3: '00:53,88', best: '00:53,75', pts: 25 },
+      { num: '22', driver: 'Олег Фетисов', cls: 'Стандарт 1', car: 'Kia Rio', su1: '00:54,60', su2: '00:54,21', su3: '00:54,05', best: '00:54,05', pts: 18 },
+      { num: '37', driver: 'Павел Голик', cls: 'Стандарт 1', car: 'Hyundai Solaris', su1: '00:55,04', su2: '00:54,68', su3: '00:54,50', best: '00:54,50', pts: 15 },
     ];
 
     const FALLBACK_SEASON_DATA = [
-      { num: '3', driver: 'Владимир Семкин', cls: 'Анлим', car: 'Honda Civic', team: 'Личный зачёт', e1: 25, e2: 25, e3: 18, e4: 25, e5: 25, fin: 25, total: 143 },
-      { num: '1', driver: 'Данил Згонников', cls: 'Анлим', car: 'Mitsubishi Lancer', team: 'Insanity Racing', e1: 18, e2: 18, e3: 25, e4: 18, e5: 18, fin: 18, total: 115 },
-      { num: '45', driver: 'Даниил Руднев', cls: 'Анлим', car: 'Mitsubishi Lancer', team: 'Личный зачёт', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
-      { num: '4', driver: 'Сергей Аносов', cls: 'ГТ', car: 'Toyota Supra A90 / BMW M2 Competition', team: 'Личный зачёт', e1: 25, e2: 25, e3: 25, e4: 18, e5: 25, fin: 25, total: 143 },
-      { num: '33', driver: 'Виктор Дух', cls: 'ГТ', car: 'Toyota Supra A90', team: 'Insanity Racing', e1: 18, e2: 18, e3: 18, e4: 25, e5: 18, fin: 18, total: 115 },
-      { num: '7', driver: 'Давид Шихман', cls: 'Турбо Сток', car: 'BMW M140i', team: 'Личный зачёт', e1: 25, e2: 18, e3: 25, e4: 25, e5: 18, fin: 25, total: 136 },
-      { num: '24', driver: 'Дмитрий Микитич', cls: 'Спорт', car: 'Peugeot 208Gti', team: 'Личный зачёт', e1: 25, e2: 25, e3: 25, e4: 25, e5: 25, fin: 25, total: 150 },
-      { num: '79', driver: 'Алексей Фролов', cls: 'Стандарт 2', car: 'Subaru BRZ', team: 'Личный зачёт', e1: 25, e2: 25, e3: 18, e4: 25, e5: 25, fin: 25, total: 143 },
-      { num: '14', driver: 'Денис Дикий', cls: 'Стандарт 2', car: 'Suzuki Swift Sport', team: 'Личный зачёт', e1: 18, e2: 18, e3: 25, e4: 18, e5: 18, fin: 18, total: 115 },
-      { num: '54', driver: 'Алексей Паненко', cls: 'Стандарт 2', car: 'BMW 320d', team: 'Личный зачёт', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
+      { driver: 'Владимир Семкин', cls: 'Анлим', car: 'Honda Civic', e1: 25, e2: 25, e3: 18, e4: 25, e5: 25, fin: 25, total: 143 },
+      { driver: 'Данил Згонников', cls: 'Анлим', car: 'Mitsubishi Lancer', e1: 18, e2: 18, e3: 25, e4: 18, e5: 18, fin: 18, total: 115 },
+      { driver: 'Даниил Руднев', cls: 'Анлим', car: 'Mitsubishi Lancer', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
+      { driver: 'Сергей Аносов', cls: 'ГТ', car: 'Toyota Supra A90 / BMW M2 Competition', e1: 25, e2: 25, e3: 25, e4: 18, e5: 25, fin: 25, total: 143 },
+      { driver: 'Виктор Дух', cls: 'ГТ', car: 'Toyota Supra A90', e1: 18, e2: 18, e3: 18, e4: 25, e5: 18, fin: 18, total: 115 },
+      { driver: 'Мурад Курбанов', cls: 'ГТ', car: 'Porsche Cayman S', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
+      { driver: 'Давид Шихман', cls: 'Турбо Сток', car: 'BMW M140i', e1: 25, e2: 18, e3: 25, e4: 25, e5: 18, fin: 25, total: 136 },
+      { driver: 'Артём Чвалюк', cls: 'Турбо Сток', car: 'Volkswagen Golf R', e1: 18, e2: 25, e3: 18, e4: 18, e5: 25, fin: 18, total: 122 },
+      { driver: 'Дмитрий Микитич', cls: 'Спорт', car: 'Peugeot 208Gti', e1: 25, e2: 25, e3: 25, e4: 25, e5: 25, fin: 25, total: 150 },
+      { driver: 'Андрей Воронов', cls: 'Спорт', car: 'Lada Kalina Sport', e1: 18, e2: 18, e3: 18, e4: 18, e5: 18, fin: 18, total: 108 },
+      { driver: 'Алексей Фролов', cls: 'Стандарт 2', car: 'Subaru BRZ', e1: 25, e2: 25, e3: 18, e4: 25, e5: 25, fin: 25, total: 143 },
+      { driver: 'Денис Дикий', cls: 'Стандарт 2', car: 'Suzuki Swift Sport', e1: 18, e2: 18, e3: 25, e4: 18, e5: 18, fin: 18, total: 115 },
+      { driver: 'Алексей Паненко', cls: 'Стандарт 2', car: 'BMW 320d', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
+      { driver: 'Эммануил Фараджев', cls: 'Стандарт 1', car: 'Lada Granta Sport', e1: 25, e2: 25, e3: 25, e4: 18, e5: 25, fin: 25, total: 143 },
+      { driver: 'Олег Фетисов', cls: 'Стандарт 1', car: 'Kia Rio', e1: 18, e2: 18, e3: 18, e4: 25, e5: 18, fin: 18, total: 115 },
+      { driver: 'Павел Голик', cls: 'Стандарт 1', car: 'Hyundai Solaris', e1: 15, e2: 15, e3: 15, e4: 15, e5: 15, fin: 15, total: 90 },
     ];
 
     const FALLBACK_TEAMS_DATA = [
@@ -496,17 +498,17 @@
     // =============================================
     // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
     // =============================================
-    let state = {
+    const state = {
       season: '2026',
       activeTab: 'season',
       activeStage: 'ФИНАЛ',
       seasonClass: 'Все',
       stageClass: 'Все',
+      isLive: false,
+      lastSync: null,
       seasonRows: [...FALLBACK_SEASON_DATA],
       stageRows: {},
       teamRows: [...FALLBACK_TEAMS_DATA],
-      isLive: false,
-      lastSync: null
     };
 
     function getSheetIds() {
@@ -519,15 +521,36 @@
     }
 
     function extractSheetId(input) {
-      const val = String(input || '').trim();
-      if (!val) return '';
-      const match = val.match(/\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? match[1] : val;
+      const s = String(input || '').trim();
+      if (!s) return '';
+      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : s;
     }
 
     // =============================================
-    // 4. ЗАГРУЗКА CSV ИЗ GOOGLE VISUALIZATION API
+    // 4. НОРМАЛИЗАЦИЯ И ПАРСИНГ GOOGLE ТАБЛИЦ
     // =============================================
+    function clean(s) {
+      return String(s ?? '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectClassFromText(text) {
+      const c = clean(text);
+      if (!c) return '';
+      if (c.includes('анлим') || c.includes('unlim')) return 'Анлим';
+      if (c.includes('турбо сток') || c.includes('турбосток')) return 'Турбо Сток';
+      if (c.includes('стандарт 2') || c.includes('стандарт2') || c.includes('ст 2')) return 'Стандарт 2';
+      if (c.includes('стандарт 1') || c.includes('стандарт1') || c.includes('ст 1')) return 'Стандарт 1';
+      if (c.includes('спорт') || c.includes('sport')) return 'Спорт';
+      if (/\bгт\b|\bgt\b/.test(c)) return 'ГТ';
+      return '';
+    }
+
     function gvizCsvUrl(sheetId, sheetName) {
       return `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
     }
@@ -555,12 +578,24 @@
     }
 
     function findCol(headers, keywords) {
-      const lower = headers.map(h => h.toLowerCase());
+      const norm = headers.map(h => clean(h));
       for (const kw of keywords) {
-        const idx = lower.findIndex(h => h.includes(kw));
+        const k = clean(kw);
+        const idx = norm.findIndex(h => h.includes(k));
         if (idx !== -1) return idx;
       }
       return -1;
+    }
+
+    function findHeaderRowIndex(rows) {
+      const limit = Math.min(rows.length, 15);
+      for (let i = 0; i < limit; i++) {
+        const joined = clean(rows[i].join(' '));
+        if (joined.includes('фамили') || joined.includes('пилот') || joined.includes('участник') || joined.includes('ст.№') || joined.includes('команд')) {
+          return i;
+        }
+      }
+      return 0;
     }
 
     async function fetchSheetRows(sheetId, sheetName) {
@@ -575,71 +610,134 @@
 
     function mapStageCsv(rows) {
       if (rows.length < 2) return null;
-      const headers = rows[0];
-      const iNum = findCol(headers, ['ст', '№', 'номер', 'num']);
+      const hIdx = findHeaderRowIndex(rows);
+      const headers = rows[hIdx];
+      const iNum = findCol(headers, ['ст.№', 'ст №', 'ст', 'номер', 'num']);
+      const iLastName = findCol(headers, ['фамили']);
+      const iFirstName = findCol(headers, ['имя']);
       const iDriver = findCol(headers, ['пилот', 'фио', 'участник', 'driver']);
-      const iCls = findCol(headers, ['класс', 'зачет', 'зачёт', 'class']);
-      const iCar = findCol(headers, ['авто', 'машин', 'car']);
-      const iTeam = findCol(headers, ['команд', 'team']);
+      const iCls = findCol(headers, ['зачет', 'групп', 'класс', 'class']);
+      const iCar = findCol(headers, ['марк', 'авто', 'машин', 'car']);
       const iSu1 = findCol(headers, ['су-1', 'су1', 'п1', 'попытка 1']);
       const iSu2 = findCol(headers, ['су-2', 'су2', 'п2', 'попытка 2']);
       const iSu3 = findCol(headers, ['су-3', 'су3', 'п3', 'попытка 3']);
-      const iBest = findCol(headers, ['лучш', 'время', 'best', 'итогов']);
+      const iBest = findCol(headers, ['лучш', 'сумм', 'время', 'best', 'итогов']);
       const iPts = findCol(headers, ['очк', 'балл', 'pts', 'общий']);
 
-      const mapped = rows.slice(1).map(r => ({
-        num: iNum !== -1 ? (r[iNum] || '—') : '—',
-        driver: iDriver !== -1 ? (r[iDriver] || '') : '',
-        cls: iCls !== -1 ? (r[iCls] || '—') : '—',
-        car: iCar !== -1 ? (r[iCar] || '—') : '—',
-        team: iTeam !== -1 ? (r[iTeam] || 'Личный зачёт') : 'Личный зачёт',
-        su1: iSu1 !== -1 ? (r[iSu1] || '—') : '—',
-        su2: iSu2 !== -1 ? (r[iSu2] || '—') : '—',
-        su3: iSu3 !== -1 ? (r[iSu3] || '—') : '—',
-        best: iBest !== -1 ? (r[iBest] || '—') : '—',
-        pts: iPts !== -1 ? (parseFloat(String(r[iPts]).replace(',', '.')) || 0) : 0,
-      })).filter(x => x.driver && x.driver.length > 1);
+      let currentClass = '';
+      const mapped = [];
+
+      for (let i = hIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        const rowText = r.join(' ');
+        const detected = detectClassFromText(rowText);
+        const nonEmpty = r.filter(c => clean(c) !== '').length;
+
+        if (detected && nonEmpty <= 3) {
+          currentClass = detected;
+          continue;
+        }
+
+        let driver = '';
+        if (iLastName !== -1 && iFirstName !== -1) {
+          driver = `${r[iLastName] || ''} ${r[iFirstName] || ''}`.trim();
+        } else if (iDriver !== -1) {
+          driver = (r[iDriver] || '').trim();
+        }
+
+        const cDriver = clean(driver);
+        if (!cDriver || cDriver.length < 2 || cDriver.includes('фамили') || cDriver.includes('итого') || detectClassFromText(driver)) {
+          if (detected) currentClass = detected;
+          continue;
+        }
+
+        const rawCls = iCls !== -1 ? (r[iCls] || '').trim() : '';
+        const finalCls = detectClassFromText(rawCls) || rawCls || currentClass || '—';
+
+        mapped.push({
+          num: iNum !== -1 ? (r[iNum] || '—') : '—',
+          driver,
+          cls: finalCls,
+          car: iCar !== -1 ? (r[iCar] || '—') : '—',
+          su1: iSu1 !== -1 ? (r[iSu1] || '—') : '—',
+          su2: iSu2 !== -1 ? (r[iSu2] || '—') : '—',
+          su3: iSu3 !== -1 ? (r[iSu3] || '—') : '—',
+          best: iBest !== -1 ? (r[iBest] || '—') : '—',
+          pts: iPts !== -1 ? (parseFloat(String(r[iPts]).replace(',', '.')) || 0) : 0,
+        });
+      }
 
       return mapped.length ? mapped : null;
     }
 
     function mapSeasonCsv(rows) {
       if (rows.length < 2) return null;
-      const headers = rows[0];
-      const iNum = findCol(headers, ['ст', '№', 'номер']);
+      const hIdx = findHeaderRowIndex(rows);
+      const headers = rows[hIdx];
+      const iLastName = findCol(headers, ['фамили']);
+      const iFirstName = findCol(headers, ['имя']);
       const iDriver = findCol(headers, ['пилот', 'фио', 'участник']);
-      const iCls = findCol(headers, ['класс', 'зачет', 'зачёт']);
-      const iCar = findCol(headers, ['авто', 'машин']);
-      const iTeam = findCol(headers, ['команд']);
-      const iE1 = findCol(headers, ['1 эт', 'э1', '1']);
+      const iCls = findCol(headers, ['зачет', 'групп', 'класс']);
+      const iCar = findCol(headers, ['марк', 'авто', 'машин']);
+      const iE1 = findCol(headers, ['1 эт', 'э1']);
       const iE2 = findCol(headers, ['2 эт', 'э2']);
       const iE3 = findCol(headers, ['3 эт', 'э3']);
       const iE4 = findCol(headers, ['4 эт', 'э4']);
       const iE5 = findCol(headers, ['5 эт', 'э5']);
       const iFin = findCol(headers, ['финал']);
-      const iTotal = findCol(headers, ['итог', 'всего', 'очк', 'сумм', 'общий']);
+      const iTotal = findCol(headers, ['общий', 'итог', 'всего', 'очк', 'сумм']);
 
-      const mapped = rows.slice(1).map(r => ({
-        num: iNum !== -1 ? (r[iNum] || '—') : '—',
-        driver: iDriver !== -1 ? (r[iDriver] || '') : '',
-        cls: iCls !== -1 ? (r[iCls] || '—') : '—',
-        car: iCar !== -1 ? (r[iCar] || '—') : '—',
-        team: iTeam !== -1 ? (r[iTeam] || 'Личный зачёт') : 'Личный зачёт',
-        e1: iE1 !== -1 ? (r[iE1] || '—') : '—',
-        e2: iE2 !== -1 ? (r[iE2] || '—') : '—',
-        e3: iE3 !== -1 ? (r[iE3] || '—') : '—',
-        e4: iE4 !== -1 ? (r[iE4] || '—') : '—',
-        e5: iE5 !== -1 ? (r[iE5] || '—') : '—',
-        fin: iFin !== -1 ? (r[iFin] || '—') : '—',
-        total: iTotal !== -1 ? (parseFloat(String(r[iTotal]).replace(',', '.')) || 0) : 0,
-      })).filter(x => x.driver && x.driver.length > 1);
+      let currentClass = '';
+      const mapped = [];
+
+      for (let i = hIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        const rowText = r.join(' ');
+        const detected = detectClassFromText(rowText);
+        const nonEmpty = r.filter(c => clean(c) !== '').length;
+
+        if (detected && nonEmpty <= 3) {
+          currentClass = detected;
+          continue;
+        }
+
+        let driver = '';
+        if (iLastName !== -1 && iFirstName !== -1) {
+          driver = `${r[iLastName] || ''} ${r[iFirstName] || ''}`.trim();
+        } else if (iDriver !== -1) {
+          driver = (r[iDriver] || '').trim();
+        }
+
+        const cDriver = clean(driver);
+        if (!cDriver || cDriver.length < 2 || cDriver.includes('фамили') || cDriver.includes('итого') || cDriver.includes('класс') || detectClassFromText(driver)) {
+          if (detected) currentClass = detected;
+          continue;
+        }
+
+        const rawCls = iCls !== -1 ? (r[iCls] || '').trim() : '';
+        const finalCls = detectClassFromText(rawCls) || rawCls || currentClass || '—';
+
+        mapped.push({
+          driver,
+          cls: finalCls,
+          car: iCar !== -1 ? (r[iCar] || '—') : '—',
+          e1: iE1 !== -1 ? (r[iE1] || '—') : '—',
+          e2: iE2 !== -1 ? (r[iE2] || '—') : '—',
+          e3: iE3 !== -1 ? (r[iE3] || '—') : '—',
+          e4: iE4 !== -1 ? (r[iE4] || '—') : '—',
+          e5: iE5 !== -1 ? (r[iE5] || '—') : '—',
+          fin: iFin !== -1 ? (r[iFin] || '—') : '—',
+          total: iTotal !== -1 ? (parseFloat(String(r[iTotal]).replace(',', '.')) || 0) : 0,
+        });
+      }
 
       return mapped.length ? mapped : null;
     }
 
     function mapTeamsCsv(rows) {
       if (rows.length < 2) return null;
-      const headers = rows[0];
+      const hIdx = findHeaderRowIndex(rows);
+      const headers = rows[hIdx];
       const iTeam = findCol(headers, ['команд', 'назван']);
       const iPilots = findCol(headers, ['пилот', 'состав', 'участник']);
       const iE1 = findCol(headers, ['1 эт', 'э1']);
@@ -648,11 +746,11 @@
       const iE4 = findCol(headers, ['4 эт', 'э4']);
       const iE5 = findCol(headers, ['5 эт', 'э5']);
       const iFin = findCol(headers, ['финал']);
-      const iTotal = findCol(headers, ['итог', 'всего', 'очк', 'сумм']);
+      const iTotal = findCol(headers, ['общий', 'итог', 'всего', 'очк', 'сумм']);
 
-      const mapped = rows.slice(1).map(r => ({
-        team: iTeam !== -1 ? (r[iTeam] || '') : '',
-        pilots: iPilots !== -1 ? (r[iPilots] || '—') : '—',
+      const mapped = rows.slice(hIdx + 1).map(r => ({
+        team: iTeam !== -1 ? (r[iTeam] || '').trim() : '',
+        pilots: iPilots !== -1 ? (r[iPilots] || '—').trim() : '—',
         e1: iE1 !== -1 ? (r[iE1] || '—') : '—',
         e2: iE2 !== -1 ? (r[iE2] || '—') : '—',
         e3: iE3 !== -1 ? (r[iE3] || '—') : '—',
@@ -660,7 +758,7 @@
         e5: iE5 !== -1 ? (r[iE5] || '—') : '—',
         fin: iFin !== -1 ? (r[iFin] || '—') : '—',
         total: iTotal !== -1 ? (parseFloat(String(r[iTotal]).replace(',', '.')) || 0) : 0,
-      })).filter(x => x.team && x.team.length > 1);
+      })).filter(x => x.team && x.team.length > 1 && !clean(x.team).includes('команд'));
 
       return mapped.length ? mapped : null;
     }
@@ -687,7 +785,6 @@
       }
 
       try {
-        // Пытаемся загрузить личный зачёт, команды и текущий этап
         const [seasonRes, stageRes, teamsRes] = await Promise.allSettled([
           fetchSheetRows(sheetId, 'личный'),
           fetchSheetRows(sheetId, state.activeStage),
@@ -734,7 +831,7 @@
     }
 
     // =============================================
-    // 5. ПЕРЕКЛЮЧЕНИЕ СЕЗОНОВ, ВКЛАДОК И ФИЛЬТРОВ
+    // 5. НАВИГАЦИЯ И ФИЛЬТРЫ
     // =============================================
     function changeSeason(year) {
       state.season = year;
@@ -772,25 +869,28 @@
     }
 
     function renderStagePills() {
-      document.getElementById('stageSelectorPills').innerHTML = STAGE_SHEETS.map(st => {
-        const active = st === state.activeStage;
-        const isFinal = st === 'ФИНАЛ';
-        return `<button onclick="selectStage('${st}')" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+      const container = document.getElementById('stageSelectorPills');
+      if (!container) return;
+      container.innerHTML = STAGE_SHEETS.map(name => {
+        const active = name === state.activeStage;
+        const safeName = name.replace(/'/g, "\\'");
+        return `<button onclick="selectStage('${safeName}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
           active
-            ? (isFinal ? 'bg-racingRed text-white border-racingRed' : 'bg-cobalt text-white border-cobalt')
+            ? 'bg-racingRed text-white border-racingRed'
             : 'bg-card text-slate-300 subtle-border hover:border-slate-500 hover:text-white'
-        }">${st}</button>`;
+        }">${esc(name)}</button>`;
       }).join('');
     }
 
     function renderClassPills(containerId, current, fnName) {
       document.getElementById(containerId).innerHTML = CLASS_FILTERS.map(cls => {
-        const active = cls === current;
-        return `<button onclick="${fnName}('${cls}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+        const active = clean(cls) === clean(current);
+        const safeCls = cls.replace(/'/g, "\\'");
+        return `<button onclick="${fnName}('${safeCls}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
           active
             ? 'bg-cobalt text-white border-cobalt'
             : 'bg-card text-slate-300 subtle-border hover:border-slate-500 hover:text-white'
-        }">${cls}</button>`;
+        }">${esc(cls)}</button>`;
       }).join('');
     }
 
@@ -806,7 +906,6 @@
       renderStageTable();
     }
 
-    // Бейджи для 1, 2, 3 места (Золото / Серебро / Бронза)
     function medalBadge(pos) {
       if (pos === 1) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-extrabold text-xs tabular-nums">1</span>`;
       if (pos === 2) return `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-300/15 text-slate-200 border border-slate-300/35 font-extrabold text-xs tabular-nums">2</span>`;
@@ -815,14 +914,14 @@
     }
 
     // =============================================
-    // 6. ОТРИСОВКА ТАБЛИЦ, РАСПИСАНИЯ И КАЛЕНДАРЯ
+    // 6. ОТРИСОВКА ТАБЛИЦ
     // =============================================
     function renderSeasonTable() {
-      const q = (document.getElementById('seasonSearch').value || '').trim().toLowerCase();
+      const q = clean(document.getElementById('seasonSearch').value || '');
+      const selectedClass = clean(state.seasonClass);
       let rows = state.seasonRows.filter(r =>
-        (state.seasonClass === 'Все' || String(r.cls).toLowerCase() === state.seasonClass.toLowerCase()) &&
-        (!q || String(r.driver).toLowerCase().includes(q) || String(r.car).toLowerCase().includes(q) ||
-               String(r.num).toLowerCase().includes(q) || String(r.team).toLowerCase().includes(q))
+        (state.seasonClass === 'Все' || clean(r.cls).includes(selectedClass)) &&
+        (!q || clean(r.driver).includes(q) || clean(r.car).includes(q))
       );
       rows.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
 
@@ -842,11 +941,9 @@
       tbody.innerHTML = rows.map((r, i) => `
         <tr class="hover:bg-surface/60 transition-colors">
           <td class="py-3 px-3 text-center">${medalBadge(i + 1)}</td>
-          <td class="py-3 px-2 text-center font-bold text-slate-300 tabular-nums">#${esc(r.num)}</td>
           <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${esc(r.driver)}</td>
           <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[11px] font-semibold text-blue-300">${esc(r.cls)}</span></td>
           <td class="py-3 px-3 text-slate-300 text-xs">${esc(r.car)}</td>
-          <td class="py-3 px-3 text-slate-400 text-xs whitespace-nowrap">${esc(r.team)}</td>
           <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e1)}</td>
           <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e2)}</td>
           <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e3)}</td>
@@ -858,12 +955,12 @@
     }
 
     function renderStageTable() {
-      const q = (document.getElementById('stageSearch').value || '').trim().toLowerCase();
+      const q = clean(document.getElementById('stageSearch').value || '');
+      const selectedClass = clean(state.stageClass);
       const source = state.stageRows[state.activeStage] || FALLBACK_STAGE_DATA;
       let rows = source.filter(r =>
-        (state.stageClass === 'Все' || String(r.cls).toLowerCase() === state.stageClass.toLowerCase()) &&
-        (!q || String(r.driver).toLowerCase().includes(q) || String(r.car).toLowerCase().includes(q) ||
-               String(r.num).toLowerCase().includes(q) || String(r.team).toLowerCase().includes(q))
+        (state.stageClass === 'Все' || clean(r.cls).includes(selectedClass)) &&
+        (!q || clean(r.driver).includes(q) || clean(r.car).includes(q) || clean(r.num).includes(q))
       );
 
       document.getElementById('stageTableTitle').textContent =
@@ -886,7 +983,6 @@
           <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${esc(r.driver)}</td>
           <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[11px] font-semibold text-blue-300">${esc(r.cls)}</span></td>
           <td class="py-3 px-3 text-slate-300 text-xs">${esc(r.car)}</td>
-          <td class="py-3 px-3 text-slate-400 text-xs whitespace-nowrap">${esc(r.team)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su1)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su2)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su3)}</td>
@@ -896,9 +992,9 @@
     }
 
     function renderTeamsTable() {
-      const q = (document.getElementById('teamSearch').value || '').trim().toLowerCase();
+      const q = clean(document.getElementById('teamSearch').value || '');
       let rows = state.teamRows.filter(r =>
-        !q || String(r.team).toLowerCase().includes(q) || String(r.pilots).toLowerCase().includes(q)
+        !q || clean(r.team).includes(q) || clean(r.pilots).includes(q)
       );
       rows.sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0));
 
@@ -952,6 +1048,8 @@
     }
 
     function renderAll() {
+      renderClassPills('seasonClassFilters', state.seasonClass, 'setSeasonClass');
+      renderClassPills('stageClassFilters', state.stageClass, 'setStageClass');
       renderSeasonTable();
       renderStageTable();
       renderTeamsTable();
