@@ -240,7 +240,41 @@
           </button>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-5">
+        <div class="p-5 sm:p-6 space-y-6">
+          <!-- Управление опросом -->
+          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">Управление опросом для пилотов</h2>
+                <p class="text-[11px] text-slate-400">Опубликуйте новый вопрос — он сразу появится в кабинете у всех пилотов</p>
+              </div>
+              <span id="orgPollStatus" class="text-[11px] font-semibold text-emerald-400"></span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Вопрос</label>
+              <input id="orgPollQuestionInput" type="text" placeholder="Например: Где провести выездной этап 2027?"
+                class="w-full px-3.5 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="block text-[11px] font-semibold text-slate-400">Варианты ответов</label>
+                <button type="button" onclick="addOrgPollOptionInput()" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">+ Добавить вариант</button>
+              </div>
+              <div id="orgPollOptionsInputs" class="space-y-2"></div>
+            </div>
+
+            <button type="button" onclick="publishNewPoll()" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
+              Опубликовать новый опрос
+            </button>
+
+            <div class="pt-2 border-t subtle-border space-y-2">
+              <div class="text-[11px] font-semibold text-slate-400">Текущие результаты голосования</div>
+              <div id="orgPollResults" class="space-y-1.5 text-xs text-slate-300"></div>
+            </div>
+          </div>
+
           <!-- Модерация профилей -->
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -298,8 +332,8 @@
       poll: 'kkfa_pilot_poll'
     };
 
-    const POLL_ID = 'format_2027';
     const DEFAULT_POLL = {
+      id: 'format_2027',
       question: 'Какой формат тренировок вам удобнее на этапах 2027 года?',
       options: [
         { id: 'open', label: 'Открытый пит-лейн (свободные заезды)', votes: 0 },
@@ -322,6 +356,7 @@
     let pilotAuthMode = 'login';
     let authUser = loadJson(STORAGE_KEYS.session, null);
     let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
+    if (!pilotPoll.id) pilotPoll.id = 'format_2027';
     let currentProfile = null;
     let moderationCache = {};
 
@@ -587,7 +622,6 @@
       const photo_url = currentProfile?.photo_url || '';
 
       const fs = getFieldStatuses(currentProfile);
-      // Поля, которые изменились или были отклонены, снова отправляем на проверку
       if (!currentProfile || name !== currentProfile.name || fs.name === 'rejected') fs.name = 'pending';
       if (!currentProfile || car !== currentProfile.car || fs.car === 'rejected') fs.car = 'pending';
       if (!currentProfile || bio !== currentProfile.bio || fs.bio === 'rejected') fs.bio = 'pending';
@@ -618,6 +652,98 @@
         msg.textContent = 'Сохранено локально';
       }
       setTimeout(() => { msg.textContent = ''; }, 3500);
+    }
+
+    // =============================================
+    // УПРАВЛЕНИЕ ОПРОСОМ (ДЛЯ ОРГАНИЗАТОРА И ПИЛОТОВ)
+    // =============================================
+    function renderOrgPollEditor() {
+      const qInput = document.getElementById('orgPollQuestionInput');
+      const wrap = document.getElementById('orgPollOptionsInputs');
+      if (!qInput || !wrap) return;
+      qInput.value = pilotPoll.question || '';
+      wrap.innerHTML = '';
+      (pilotPoll.options || []).forEach(opt => addOrgPollOptionInput(opt.label));
+      if (!wrap.children.length) {
+        addOrgPollOptionInput('');
+        addOrgPollOptionInput('');
+      }
+      renderOrgPollResults();
+    }
+
+    function addOrgPollOptionInput(value = '') {
+      const wrap = document.getElementById('orgPollOptionsInputs');
+      if (!wrap) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" value="${esc(value)}" placeholder="Вариант ответа"
+          class="org-poll-opt flex-1 px-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500" />
+        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-surface hover:bg-racingRed/20 border subtle-border text-slate-400 hover:text-racingRed text-xs font-bold transition-colors" title="Удалить">×</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function renderOrgPollResults() {
+      const resEl = document.getElementById('orgPollResults');
+      if (!resEl) return;
+      const total = pilotPoll.options.reduce((sum, o) => sum + (o.votes || 0), 0);
+      if (!pilotPoll.options.length) {
+        resEl.innerHTML = '<div class="text-slate-500">Нет вариантов ответа</div>';
+        return;
+      }
+      resEl.innerHTML = pilotPoll.options.map(o => {
+        const pct = total ? Math.round(((o.votes || 0) / total) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate">${esc(o.label)}</span>
+            <span class="tabular-nums text-slate-400 shrink-0">${o.votes || 0} (${pct}%)</span>
+          </div>`;
+      }).join('') + `<div class="text-[11px] text-slate-500 pt-1">Всего голосов: ${total}</div>`;
+    }
+
+    async function publishNewPoll() {
+      const statusEl = document.getElementById('orgPollStatus');
+      const question = document.getElementById('orgPollQuestionInput').value.trim();
+      const labels = Array.from(document.querySelectorAll('.org-poll-opt'))
+        .map(el => el.value.trim())
+        .filter(Boolean);
+
+      if (!question || labels.length < 2) {
+        statusEl.textContent = 'Нужен вопрос и хотя бы 2 варианта';
+        statusEl.className = 'text-[11px] font-semibold text-racingRed';
+        return;
+      }
+
+      const newId = 'poll_' + Date.now();
+      const options = labels.map((label, i) => ({ id: 'opt_' + (i + 1), label }));
+
+      if (sb) {
+        await sb.from('polls').update({ is_active: false }).eq('is_active', true);
+        const { error } = await sb.from('polls').insert({
+          id: newId,
+          question,
+          options,
+          is_active: true
+        });
+        if (error) {
+          statusEl.textContent = 'Ошибка: выполните Шаг 7 SQL';
+          statusEl.className = 'text-[11px] font-semibold text-racingRed';
+          return;
+        }
+      }
+
+      pilotPoll = {
+        id: newId,
+        question,
+        options: options.map(o => ({ ...o, votes: 0 })),
+        votedBy: {}
+      };
+      saveJson(STORAGE_KEYS.poll, pilotPoll);
+      renderOrgPollResults();
+      statusEl.textContent = 'Опрос опубликован!';
+      statusEl.className = 'text-[11px] font-semibold text-emerald-400';
+      setTimeout(() => { statusEl.textContent = ''; }, 3000);
     }
 
     // МОДЕРАЦИЯ ПРОФИЛЕЙ ПО ПОЛЯМ (ДЛЯ ОРГАНИЗАТОРА)
@@ -712,7 +838,24 @@
 
     async function loadPollFromSupabase() {
       if (!sb) return;
-      const { data } = await sb.from('poll_votes').select('option_id, user_id').eq('poll_id', POLL_ID);
+      const { data: activePoll } = await sb
+        .from('polls')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (activePoll && Array.isArray(activePoll.options) && activePoll.options.length) {
+        pilotPoll = {
+          id: activePoll.id,
+          question: activePoll.question,
+          options: activePoll.options.map(o => ({ id: o.id, label: o.label, votes: 0 })),
+          votedBy: {}
+        };
+      }
+
+      const { data } = await sb.from('poll_votes').select('option_id, user_id').eq('poll_id', pilotPoll.id);
       if (!Array.isArray(data)) return;
       pilotPoll.options.forEach(o => { o.votes = 0; });
       pilotPoll.votedBy = {};
@@ -727,7 +870,7 @@
       if (authUser?.role !== 'pilot' || !authUser.id) return;
       if (sb) {
         await sb.from('poll_votes').upsert(
-          { poll_id: POLL_ID, option_id: optionId, user_id: authUser.id },
+          { poll_id: pilotPoll.id, option_id: optionId, user_id: authUser.id },
           { onConflict: 'poll_id,user_id' }
         );
         await loadPollFromSupabase();
@@ -812,6 +955,8 @@
 
       document.getElementById('orgCabinetLogin').textContent = `Панель организатора · ${authUser.name}`;
       orgView.classList.remove('hidden');
+      await loadPollFromSupabase();
+      renderOrgPollEditor();
       await loadModerationProfiles();
     }
 
