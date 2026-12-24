@@ -161,7 +161,7 @@
         <div class="p-5 sm:p-6 space-y-5">
           <!-- Профиль и фото -->
           <div class="flex flex-col sm:flex-row items-start gap-4">
-            <div class="shrink-0">
+            <div class="shrink-0 flex flex-col items-center">
               <img id="pilotAvatarImg" src="" alt="Фото пилота" class="hidden w-20 h-20 rounded-2xl object-cover border subtle-border" />
               <div id="pilotAvatarFallback" class="w-20 h-20 rounded-2xl bg-cobalt/20 border border-cobalt/40 flex items-center justify-center text-cobalt font-extrabold text-2xl">
                 <span id="pilotAvatarLetter">П</span>
@@ -170,16 +170,23 @@
                 Загрузить фото
                 <input id="pilotPhotoInput" type="file" accept="image/*" onchange="handlePilotPhotoChange(event)" class="hidden" />
               </label>
+              <span id="fieldStatusPhoto" class="mt-1 text-[10px] font-bold text-center"></span>
             </div>
 
             <div class="flex-1 w-full space-y-3">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Имя и фамилия</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label class="block text-[11px] font-semibold text-slate-400">Имя и фамилия</label>
+                  <span id="fieldStatusName" class="text-[10px] font-bold"></span>
+                </div>
                 <input id="pilotProfileName" type="text" placeholder="Ваше имя и фамилия"
                   class="w-full px-3.5 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm font-semibold text-white" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Автомобиль</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label class="block text-[11px] font-semibold text-slate-400">Автомобиль</label>
+                  <span id="fieldStatusCar" class="text-[10px] font-bold"></span>
+                </div>
                 <input id="pilotProfileCar" type="text" placeholder="Например: Honda Civic"
                   class="w-full px-3.5 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200" />
               </div>
@@ -194,7 +201,10 @@
 
           <!-- О себе -->
           <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1">О себе</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label class="block text-[11px] font-semibold text-slate-400">О себе</label>
+              <span id="fieldStatusBio" class="text-[10px] font-bold"></span>
+            </div>
             <textarea id="pilotProfileBio" rows="3" placeholder="Расскажите о себе, опыте в автоспорте и целях на сезон…"
               class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-slate-200 placeholder:text-slate-500 resize-none"></textarea>
             <div class="flex items-center justify-between gap-2 mt-2">
@@ -203,7 +213,7 @@
                 Отправить на модерацию
               </button>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">После сохранения и одобрения организатором ваша карточка появится во вкладке «Пилот» на главной странице.</p>
+            <p class="text-[11px] text-slate-500 mt-1.5">Каждое поле проверяется организатором отдельно. Одобренные поля появляются во вкладке «Пилот» на главной странице.</p>
           </div>
 
           <!-- Опросы для пилотов -->
@@ -236,13 +246,13 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-white">Модерация профилей пилотов</h2>
-                <p class="text-[11px] text-slate-400">Одобренные карточки сразу отображаются на главной странице во вкладке «Пилот»</p>
+                <p class="text-[11px] text-slate-400">Одобряйте или отклоняйте каждое поле отдельно (Имя, Авто, О себе, Фото)</p>
               </div>
               <button type="button" onclick="loadModerationProfiles()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-[#232B3D] border subtle-border text-[11px] font-semibold text-white transition-colors">
                 Обновить
               </button>
             </div>
-            <div id="orgModerationList" class="space-y-2.5"></div>
+            <div id="orgModerationList" class="space-y-3"></div>
           </div>
 
           <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-2.5">
@@ -281,6 +291,7 @@
     };
 
     const AVAILABLE_CLASSES = ['Анлим', 'ГТ', 'Турбо Сток', 'Стандарт 2', 'Стандарт 1', 'Спорт'];
+    const DEFAULT_FIELD_STATUSES = { name: 'pending', car: 'pending', bio: 'pending', photo: 'pending' };
 
     const STORAGE_KEYS = {
       session: 'kkfa_auth_session',
@@ -312,6 +323,7 @@
     let authUser = loadJson(STORAGE_KEYS.session, null);
     let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
     let currentProfile = null;
+    let moderationCache = {};
 
     function clean(s) {
       return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
@@ -319,6 +331,45 @@
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getFieldStatuses(profile) {
+      const fallback = profile?.status === 'approved'
+        ? { name: 'approved', car: 'approved', bio: 'approved', photo: 'approved' }
+        : (profile?.status === 'rejected'
+          ? { name: 'rejected', car: 'rejected', bio: 'rejected', photo: 'rejected' }
+          : { ...DEFAULT_FIELD_STATUSES });
+      return { ...fallback, ...(profile?.field_statuses || {}) };
+    }
+
+    function computeOverallStatus(fs) {
+      const vals = [fs.name, fs.car, fs.bio, fs.photo];
+      if (vals.some(v => v === 'approved')) return 'approved';
+      if (vals.every(v => v === 'rejected')) return 'rejected';
+      return 'pending';
+    }
+
+    function renderPilotFieldBadges(fs) {
+      const map = [
+        ['fieldStatusName', fs.name],
+        ['fieldStatusCar', fs.car],
+        ['fieldStatusBio', fs.bio],
+        ['fieldStatusPhoto', fs.photo],
+      ];
+      map.forEach(([id, st]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (st === 'rejected') {
+          el.textContent = 'отклонено модерацией';
+          el.className = 'text-[10px] font-bold text-racingRed';
+        } else if (st === 'approved') {
+          el.textContent = 'одобрено';
+          el.className = 'text-[10px] font-bold text-emerald-400';
+        } else {
+          el.textContent = 'на проверке';
+          el.className = 'text-[10px] font-semibold text-amber-300/80';
+        }
+      });
     }
 
     function renderClassCheckboxes(selectedCsv = 'Анлим') {
@@ -353,15 +404,16 @@
       return checked.length ? checked.join(', ') : 'Анлим';
     }
 
-    function updateModerationBadge(status) {
+    function updateModerationBadge(status, fs) {
       const badge = document.getElementById('pilotModerationBadge');
       if (!badge) return;
-      if (status === 'approved') {
+      const hasRejected = fs && Object.values(fs).includes('rejected');
+      if (hasRejected) {
+        badge.textContent = 'Есть отклонённые поля';
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold';
+      } else if (status === 'approved') {
         badge.textContent = 'Одобрено (опубликовано)';
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold';
-      } else if (status === 'rejected') {
-        badge.textContent = 'Отклонено — исправьте и отправьте снова';
-        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold';
       } else {
         badge.textContent = 'На модерации';
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold';
@@ -448,7 +500,8 @@
             cls: 'Анлим',
             bio: '',
             photo_url: '',
-            status: 'pending'
+            status: 'pending',
+            field_statuses: { ...DEFAULT_FIELD_STATUSES }
           });
 
           authUser = { role: 'pilot', id: data.user.id, login: email, name: profileName };
@@ -486,16 +539,23 @@
       const reader = new FileReader();
       reader.onload = async () => {
         const photoUrl = String(reader.result || '');
-        if (!currentProfile) currentProfile = { name: authUser.name, car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending' };
+        if (!currentProfile) {
+          currentProfile = { name: authUser.name, car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending', field_statuses: { ...DEFAULT_FIELD_STATUSES } };
+        }
+        const fs = getFieldStatuses(currentProfile);
+        fs.photo = 'pending';
         currentProfile.photo_url = photoUrl;
-        currentProfile.status = 'pending';
+        currentProfile.field_statuses = fs;
+        currentProfile.status = computeOverallStatus(fs);
+
         renderPilotAvatar({ photo: photoUrl, name: currentProfile.name, login: authUser.login });
-        updateModerationBadge('pending');
+        renderPilotFieldBadges(fs);
+        updateModerationBadge(currentProfile.status, fs);
+
         if (sb && authUser.id) {
           await sb.from('profiles').upsert({
             id: authUser.id,
             ...currentProfile,
-            status: 'pending',
             updated_at: new Date().toISOString()
           });
         }
@@ -526,11 +586,19 @@
       const bio = document.getElementById('pilotProfileBio').value.trim();
       const photo_url = currentProfile?.photo_url || '';
 
-      currentProfile = { name, car, cls, bio, photo_url, status: 'pending' };
+      const fs = getFieldStatuses(currentProfile);
+      // Поля, которые изменились или были отклонены, снова отправляем на проверку
+      if (!currentProfile || name !== currentProfile.name || fs.name === 'rejected') fs.name = 'pending';
+      if (!currentProfile || car !== currentProfile.car || fs.car === 'rejected') fs.car = 'pending';
+      if (!currentProfile || bio !== currentProfile.bio || fs.bio === 'rejected') fs.bio = 'pending';
+
+      const status = computeOverallStatus(fs);
+      currentProfile = { name, car, cls, bio, photo_url, status, field_statuses: fs };
       authUser.name = name;
       saveJson(STORAGE_KEYS.session, authUser);
       renderPilotAvatar({ photo_url, name, login: authUser.login });
-      updateModerationBadge('pending');
+      renderPilotFieldBadges(fs);
+      updateModerationBadge(status, fs);
 
       const msg = document.getElementById('pilotProfileSavedMsg');
       if (sb && authUser.id) {
@@ -541,7 +609,8 @@
           cls,
           bio,
           photo_url,
-          status: 'pending',
+          status,
+          field_statuses: fs,
           updated_at: new Date().toISOString()
         });
         msg.textContent = error ? 'Ошибка сохранения: ' + error.message : 'Отправлено на модерацию администратору';
@@ -551,7 +620,36 @@
       setTimeout(() => { msg.textContent = ''; }, 3500);
     }
 
-    // МОДЕРАЦИЯ ПРОФИЛЕЙ (ДЛЯ ОРГАНИЗАТОРА)
+    // МОДЕРАЦИЯ ПРОФИЛЕЙ ПО ПОЛЯМ (ДЛЯ ОРГАНИЗАТОРА)
+    function statusMiniBadge(st) {
+      if (st === 'approved') return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Одобрено</span>';
+      if (st === 'rejected') return '<span class="px-1.5 py-0.5 rounded bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold">Отклонено</span>';
+      return '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold">На проверке</span>';
+    }
+
+    function fieldModRow(profileId, fieldKey, label, valueHtml, currentSt) {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-card border subtle-border">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</span>
+              ${statusMiniBadge(currentSt)}
+            </div>
+            <div class="text-xs text-slate-200 break-words">${valueHtml}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="moderateField('${profileId}', '${fieldKey}', 'approved')"
+              class="px-2.5 py-1 rounded-lg ${currentSt === 'approved' ? 'bg-emerald-600 text-white' : 'bg-surface hover:bg-emerald-600/30 text-emerald-300'} border border-emerald-500/30 text-[11px] font-bold transition-colors">
+              Одобрить
+            </button>
+            <button type="button" onclick="moderateField('${profileId}', '${fieldKey}', 'rejected')"
+              class="px-2.5 py-1 rounded-lg ${currentSt === 'rejected' ? 'bg-racingRed text-white' : 'bg-surface hover:bg-racingRed/30 text-racingRed'} border border-racingRed/30 text-[11px] font-bold transition-colors">
+              Отклонить
+            </button>
+          </div>
+        </div>`;
+    }
+
     async function loadModerationProfiles() {
       const wrap = document.getElementById('orgModerationList');
       if (!wrap) return;
@@ -570,47 +668,41 @@
         return;
       }
 
+      moderationCache = {};
       wrap.innerHTML = data.map(p => {
-        const st = p.status || 'pending';
-        const stLabel = st === 'approved' ? 'Одобрено' : (st === 'rejected' ? 'Отклонено' : 'На модерации');
-        const stCls = st === 'approved'
-          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-          : (st === 'rejected' ? 'bg-racingRed/15 border-racingRed/40 text-racingRed' : 'bg-amber-500/15 border-amber-500/40 text-amber-300');
-        const avatar = p.photo_url
-          ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-12 h-12 rounded-xl object-cover border subtle-border shrink-0" />`
-          : `<div class="w-12 h-12 rounded-xl bg-cobalt/20 border border-cobalt/40 flex items-center justify-center text-cobalt font-extrabold shrink-0">${esc((p.name || 'П').charAt(0).toUpperCase())}</div>`;
+        moderationCache[p.id] = p;
+        const fs = getFieldStatuses(p);
         const classes = String(p.cls || '').split(',').map(c => c.trim()).filter(Boolean)
           .map(c => `<span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[10px] font-semibold text-blue-300">${esc(c)}</span>`).join(' ');
+        const photoHtml = p.photo_url
+          ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-16 h-16 rounded-xl object-cover border subtle-border" />`
+          : '<span class="text-slate-500">Фото не загружено</span>';
 
         return `
-          <div class="bg-bgBase border subtle-border rounded-xl p-3.5 space-y-2.5">
-            <div class="flex items-start gap-3">
-              ${avatar}
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="text-sm font-bold text-white">${esc(p.name || 'Без имени')}</div>
-                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${stCls}">${stLabel}</span>
-                </div>
-                <div class="text-xs text-slate-400 mt-0.5">${esc(p.car || 'Автомобиль не указан')}</div>
-                <div class="flex flex-wrap gap-1 mt-1.5">${classes}</div>
-              </div>
+          <div class="bg-bgBase border subtle-border rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <div class="text-xs font-bold text-white">${esc(p.name || 'Без имени')}</div>
+              <div class="flex flex-wrap gap-1">${classes}</div>
             </div>
-            ${p.bio ? `<p class="text-xs text-slate-300 bg-card border subtle-border rounded-lg p-2.5">${esc(p.bio)}</p>` : ''}
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" onclick="moderateProfile('${p.id}', 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors">
-                Одобрить
-              </button>
-              <button type="button" onclick="moderateProfile('${p.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-racingRed/20 border subtle-border hover:border-racingRed/40 text-xs font-bold text-slate-200 hover:text-racingRed transition-colors">
-                Отклонить
-              </button>
-            </div>
+            ${fieldModRow(p.id, 'name', 'Имя и фамилия', esc(p.name || '—'), fs.name)}
+            ${fieldModRow(p.id, 'car', 'Автомобиль', esc(p.car || '—'), fs.car)}
+            ${fieldModRow(p.id, 'bio', 'О себе', esc(p.bio || '—'), fs.bio)}
+            ${fieldModRow(p.id, 'photo', 'Фотография', photoHtml, fs.photo)}
           </div>`;
       }).join('');
     }
 
-    async function moderateProfile(id, status) {
+    async function moderateField(id, fieldKey, newStatus) {
       if (!sb) return;
-      const { error } = await sb.from('profiles').update({ status }).eq('id', id);
+      const p = moderationCache[id];
+      const fs = getFieldStatuses(p);
+      fs[fieldKey] = newStatus;
+      const overall = computeOverallStatus(fs);
+
+      const { error } = await sb.from('profiles')
+        .update({ field_statuses: fs, status: overall })
+        .eq('id', id);
+
       if (error) {
         alert('Ошибка модерации: ' + error.message);
         return;
@@ -689,19 +781,29 @@
       }
 
       if (authUser.role === 'pilot') {
-        let acc = { name: authUser.name || '', car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending' };
+        let acc = {
+          name: authUser.name || '',
+          car: '',
+          cls: 'Анлим',
+          bio: '',
+          photo_url: '',
+          status: 'pending',
+          field_statuses: { ...DEFAULT_FIELD_STATUSES }
+        };
         if (sb && authUser.id) {
           const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
           if (data) acc = data;
           await loadPollFromSupabase();
         }
         currentProfile = acc;
+        const fs = getFieldStatuses(acc);
         document.getElementById('pilotProfileName').value = acc.name || '';
         document.getElementById('pilotProfileCar').value = acc.car || '';
         renderClassCheckboxes(acc.cls || 'Анлим');
         document.getElementById('pilotProfileBio').value = acc.bio || '';
         document.getElementById('pilotProfileSavedMsg').textContent = '';
-        updateModerationBadge(acc.status || 'pending');
+        renderPilotFieldBadges(fs);
+        updateModerationBadge(acc.status || 'pending', fs);
         renderPilotAvatar({ ...acc, login: authUser.login });
         renderPilotPoll();
         pilotView.classList.remove('hidden');
