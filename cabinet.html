@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный кабинет — TIME ATTACK.KKFA</title>
+  <!-- Иконка вкладки (favicon) в стиле KKFA -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='25' y='4' width='14' height='8' rx='2' fill='%231D63FF'/%3E%3Cline x1='48' y1='14' x2='55' y2='8' stroke='%23E63946' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='23' fill='%23F8FAFC' stroke='%230B0E14' stroke-width='5'/%3E%3Cline x1='32' y1='18' x2='32' y2='22' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='50' x2='32' y2='54' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='14' y1='36' x2='18' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='46' y1='36' x2='50' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='36' x2='44' y2='24' stroke='%23E63946' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%230B0E14'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            bgBase: '#0B0E14',
+            card: '#121721',
+            surface: '#1A202E',
+            cobalt: '#1D63FF',
+            cobaltHover: '#1550D6',
+            racingRed: '#E63946',
+            racingRedHover: '#CC2B37',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0E14;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .subtle-border { border-color: rgba(255, 255, 255, 0.08); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cobalt selection:text-white">
+
+  <!-- ШАПКА -->
+  <header class="sticky top-0 z-40 bg-bgBase/95 backdrop-blur-md border-b subtle-border">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+        <svg class="h-9 sm:h-10 w-auto shrink-0" viewBox="0 0 218 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KKFA Time Attack Championship">
+          <path d="M4 33H24L28 24H162L156 38H188L192 28H214V38H194L188 48H150L154 38H22L18 46H2L4 33Z" fill="#1A202E" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <text x="16" y="30" fill="#1D63FF" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="-1.5">KKFA</text>
+          <text x="16" y="30" fill="none" stroke="#93C5FD" stroke-width="0.6" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="-1.5">KKFA</text>
+          <circle cx="138" cy="21" r="14" fill="#F8FAFC" stroke="#0B0E14" stroke-width="2.5"/>
+          <rect x="135" y="3" width="6" height="4" rx="1" fill="#0B0E14"/>
+          <line x1="148" y1="8" x2="152" y2="5" stroke="#0B0E14" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="138" y1="21" x2="145" y2="13" stroke="#E63946" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="138" cy="21" r="2" fill="#0B0E14"/>
+          <rect x="20" y="31" width="132" height="16" rx="3" transform="skewX(-12)" fill="#0B0E14" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          <text x="23" y="43.5" fill="#F8FAFC" font-family="Inter, sans-serif" font-weight="900" font-style="italic" font-size="13.5" letter-spacing="0.4">TIME ATTACK</text>
+          <rect x="88" y="46" width="98" height="12" rx="2.5" transform="skewX(-12)" fill="#E63946"/>
+          <text x="83" y="55" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-style="italic" font-size="8.2" letter-spacing="0.8">CHAMPIONSHIP</text>
+        </svg>
+      </a>
+
+      <a href="index.html" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors">
+        <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        На главную
+      </a>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 flex items-start justify-center">
+    <div class="w-full max-w-2xl space-y-5">
+
+      <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+      <section id="authLoginView" class="bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
+        <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60">
+          <h1 class="text-base sm:text-lg font-bold text-white">Личный кабинет TIME ATTACK.KKFA</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Выберите роль для входа</p>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-bgBase border subtle-border rounded-xl">
+            <button type="button" id="roleTabPilot" onclick="setAuthRole('pilot')" class="py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors bg-cobalt text-white">
+              Пилот
+            </button>
+            <button type="button" id="roleTabOrg" onclick="setAuthRole('organizer')" class="py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors text-slate-400 hover:text-white">
+              Организатор
+            </button>
+          </div>
+
+          <!-- Форма пилота -->
+          <form id="pilotLoginForm" onsubmit="handlePilotLogin(event)" class="space-y-3.5">
+            <div class="flex items-center gap-3 text-xs sm:text-sm">
+              <button type="button" id="pilotModeLogin" onclick="setPilotAuthMode('login')" class="font-bold text-white border-b-2 border-cobalt pb-0.5">Вход</button>
+              <button type="button" id="pilotModeRegister" onclick="setPilotAuthMode('register')" class="font-semibold text-slate-400 hover:text-white pb-0.5">Регистрация</button>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Логин (или email)</label>
+              <input id="pilotLoginInput" type="text" required placeholder="Например: pilot_ivan"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль</label>
+              <input id="pilotPassInput" type="password" required placeholder="Введите пароль"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+            <div id="pilotRegNameWrap" class="hidden">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Имя и фамилия</label>
+              <input id="pilotRegNameInput" type="text" placeholder="Иван Петров"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+            <p class="text-[11px] text-slate-400">После входа вы сможете загрузить фотографию, заполнить блок «О себе» и участвовать в опросах.</p>
+            <button id="pilotSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-sm font-bold text-white transition-colors">
+              Войти как пилот
+            </button>
+          </form>
+
+          <!-- Форма организатора -->
+          <form id="orgLoginForm" onsubmit="handleOrgLogin(event)" class="hidden space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Логин организатора</label>
+              <input id="orgLoginInput" type="text" required placeholder="admin"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Дополнительный код доступа</label>
+              <input id="orgCodeInput" type="password" required placeholder="Введите код доступа"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-racingRed focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+            <p class="text-[11px] text-slate-400">Код выдаётся главным организатором чемпионата KKFA.</p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-sm font-bold text-white transition-colors">
+              Войти как организатор
+            </button>
+          </form>
+
+          <div id="authErrorMsg" class="hidden px-3 py-2 rounded-xl bg-racingRed/15 border border-racingRed/40 text-xs text-racingRed font-medium"></div>
+        </div>
+      </section>
+
+      <!-- КАБИНЕТ ПИЛОТА -->
+      <section id="pilotCabinetView" class="hidden bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
+        <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60 flex items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-blue-300 text-[10px] font-bold uppercase tracking-wider">Пилот</span>
+            <h1 class="text-base sm:text-lg font-bold text-white mt-0.5">Личный кабинет пилота</h1>
+          </div>
+          <button onclick="logoutAuth()" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surface border subtle-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+            Выйти
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Профиль и фото -->
+          <div class="flex flex-col sm:flex-row items-start gap-4">
+            <div class="shrink-0">
+              <img id="pilotAvatarImg" src="" alt="Фото пилота" class="hidden w-20 h-20 rounded-2xl object-cover border subtle-border" />
+              <div id="pilotAvatarFallback" class="w-20 h-20 rounded-2xl bg-cobalt/20 border border-cobalt/40 flex items-center justify-center text-cobalt font-extrabold text-2xl">
+                <span id="pilotAvatarLetter">П</span>
+              </div>
+              <label class="mt-2 block text-center text-xs font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
+                Загрузить фото
+                <input id="pilotPhotoInput" type="file" accept="image/*" onchange="handlePilotPhotoChange(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="flex-1 w-full space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Имя и фамилия</label>
+                <input id="pilotProfileName" type="text" placeholder="Ваше имя и фамилия"
+                  class="w-full px-3.5 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm font-semibold text-white" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Автомобиль</label>
+                  <input id="pilotProfileCar" type="text" placeholder="Например: Honda Civic"
+                    class="w-full px-3 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Класс</label>
+                  <select id="pilotProfileClass" class="w-full px-3 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200">
+                    <option value="Анлим">Анлим</option>
+                    <option value="ГТ">ГТ</option>
+                    <option value="Турбо Сток">Турбо Сток</option>
+                    <option value="Стандарт 2">Стандарт 2</option>
+                    <option value="Стандарт 1">Стандарт 1</option>
+                    <option value="Спорт">Спорт</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- О себе -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">О себе</label>
+            <textarea id="pilotProfileBio" rows="3" placeholder="Расскажите о себе, опыте в автоспорте и целях на сезон…"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-slate-200 placeholder:text-slate-500 resize-none"></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <span id="pilotProfileSavedMsg" class="text-xs text-emerald-400 font-medium"></span>
+              <button type="button" onclick="savePilotProfile()" class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
+                Сохранить профиль
+              </button>
+            </div>
+          </div>
+
+          <!-- Опросы для пилотов -->
+          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-white">Опрос для пилотов</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-[10px] font-semibold text-blue-300">Активен</span>
+            </div>
+            <p id="pilotPollQuestion" class="text-xs sm:text-sm text-slate-300 font-medium"></p>
+            <div id="pilotPollOptions" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- КАБИНЕТ ОРГАНИЗАТОРА -->
+      <section id="orgCabinetView" class="hidden bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
+        <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60 flex items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold uppercase tracking-wider">Организатор</span>
+            <h1 id="orgCabinetLogin" class="text-base sm:text-lg font-bold text-white mt-0.5">Панель организатора</h1>
+          </div>
+          <button onclick="logoutAuth()" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surface border subtle-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
+            Выйти
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-400">Рабочие Google Таблицы</div>
+            <a href="https://docs.google.com/spreadsheets/d/1TnLWrPBCAZaIsUHUvkBAHJdRgtcMEGtmzPRGC5n2g9U/edit" target="_blank" rel="noopener"
+              class="flex items-center justify-between px-4 py-3 rounded-xl bg-card hover:bg-surface border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Таблица сезона 2026</span>
+              <span class="text-cobalt">Открыть →</span>
+            </a>
+            <a href="https://docs.google.com/spreadsheets/d/1g6vFW7ChTBPl-VSUez2KVnrqMUwVv0_rjeM4T5bzAGg/edit" target="_blank" rel="noopener"
+              class="flex items-center justify-between px-4 py-3 rounded-xl bg-card hover:bg-surface border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors">
+              <span>Таблица сезона 2027</span>
+              <span class="text-cobalt">Открыть →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Логин и дополнительный код доступа для организаторов
+    const ORGANIZER_AUTH = {
+      login: 'admin',
+      accessCode: 'KKFA-2027'
+    };
+
+    const STORAGE_KEYS = {
+      session: 'kkfa_auth_session',
+      accounts: 'kkfa_pilot_accounts',
+      poll: 'kkfa_pilot_poll'
+    };
+
+    const DEFAULT_POLL = {
+      question: 'Какой формат тренировок вам удобнее на этапах 2027 года?',
+      options: [
+        { id: 'open', label: 'Открытый пит-лейн (свободные заезды)', votes: 14 },
+        { id: 'groups', label: 'По классам (отдельные сессии по 15 мин)', votes: 9 },
+        { id: 'reverse', label: 'Добавить обратную конфигурацию трассы', votes: 6 },
+      ],
+      votedBy: {}
+    };
+
+    let pilotAuthMode = 'login';
+    let authUser = loadJson(STORAGE_KEYS.session, null);
+    let pilotAccounts = loadJson(STORAGE_KEYS.accounts, {});
+    let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function clean(s) {
+      return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function setAuthRole(role) {
+      const isPilot = role === 'pilot';
+      document.getElementById('pilotLoginForm').classList.toggle('hidden', !isPilot);
+      document.getElementById('orgLoginForm').classList.toggle('hidden', isPilot);
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('roleTabPilot').className = 'py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' +
+        (isPilot ? 'bg-cobalt text-white' : 'text-slate-400 hover:text-white');
+      document.getElementById('roleTabOrg').className = 'py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' +
+        (!isPilot ? 'bg-racingRed text-white' : 'text-slate-400 hover:text-white');
+    }
+
+    function setPilotAuthMode(mode) {
+      pilotAuthMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('pilotRegNameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('pilotSubmitBtn').textContent = isReg ? 'Зарегистрироваться' : 'Войти как пилот';
+      document.getElementById('pilotModeLogin').className = !isReg
+        ? 'font-bold text-white border-b-2 border-cobalt pb-0.5'
+        : 'font-semibold text-slate-400 hover:text-white pb-0.5';
+      document.getElementById('pilotModeRegister').className = isReg
+        ? 'font-bold text-white border-b-2 border-cobalt pb-0.5'
+        : 'font-semibold text-slate-400 hover:text-white pb-0.5';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handlePilotLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('pilotLoginInput').value.trim();
+      const password = document.getElementById('pilotPassInput').value.trim();
+      const regName = document.getElementById('pilotRegNameInput').value.trim();
+
+      if (!login || !password) return showAuthError('Введите логин и пароль.');
+
+      if (pilotAuthMode === 'register') {
+        if (pilotAccounts[login]) {
+          return showAuthError('Такой логин уже занят. Выберите другой или войдите.');
+        }
+        pilotAccounts[login] = { login, password, name: regName || login, car: '', cls: 'Анлим', bio: '', photo: '' };
+        saveJson(STORAGE_KEYS.accounts, pilotAccounts);
+      } else {
+        const acc = pilotAccounts[login];
+        if (!acc || acc.password !== password) {
+          return showAuthError('Неверный логин или пароль. Если вы впервые здесь — нажмите «Регистрация».');
+        }
+      }
+
+      authUser = { role: 'pilot', login, name: pilotAccounts[login].name };
+      saveJson(STORAGE_KEYS.session, authUser);
+      renderAuthView();
+    }
+
+    function handleOrgLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('orgLoginInput').value.trim();
+      const code = document.getElementById('orgCodeInput').value.trim();
+      if (clean(login) !== clean(ORGANIZER_AUTH.login) || code !== ORGANIZER_AUTH.accessCode) {
+        return showAuthError('Неверный логин или код доступа организатора.');
+      }
+      authUser = { role: 'organizer', name: login };
+      saveJson(STORAGE_KEYS.session, authUser);
+      renderAuthView();
+    }
+
+    function handlePilotPhotoChange(e) {
+      const file = e.target.files?.[0];
+      if (!file || authUser?.role !== 'pilot') return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const acc = pilotAccounts[authUser.login];
+        if (!acc) return;
+        acc.photo = String(reader.result || '');
+        saveJson(STORAGE_KEYS.accounts, pilotAccounts);
+        renderPilotAvatar(acc);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPilotAvatar(acc) {
+      const img = document.getElementById('pilotAvatarImg');
+      const fallback = document.getElementById('pilotAvatarFallback');
+      if (acc.photo) {
+        img.src = acc.photo;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        document.getElementById('pilotAvatarLetter').textContent = (acc.name || acc.login || 'П').charAt(0).toUpperCase();
+      }
+    }
+
+    function savePilotProfile() {
+      if (authUser?.role !== 'pilot') return;
+      const acc = pilotAccounts[authUser.login];
+      if (!acc) return;
+      acc.name = document.getElementById('pilotProfileName').value.trim() || acc.login;
+      acc.car = document.getElementById('pilotProfileCar').value.trim();
+      acc.cls = document.getElementById('pilotProfileClass').value;
+      acc.bio = document.getElementById('pilotProfileBio').value.trim();
+      authUser.name = acc.name;
+      saveJson(STORAGE_KEYS.accounts, pilotAccounts);
+      saveJson(STORAGE_KEYS.session, authUser);
+      renderPilotAvatar(acc);
+      const msg = document.getElementById('pilotProfileSavedMsg');
+      msg.textContent = 'Профиль сохранён';
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    }
+
+    function votePilotPoll(optionId) {
+      if (authUser?.role !== 'pilot') return;
+      const login = authUser.login;
+      const prev = pilotPoll.votedBy[login];
+      if (prev === optionId) return;
+      if (prev) {
+        const prevOpt = pilotPoll.options.find(o => o.id === prev);
+        if (prevOpt && prevOpt.votes > 0) prevOpt.votes -= 1;
+      }
+      const nextOpt = pilotPoll.options.find(o => o.id === optionId);
+      if (nextOpt) nextOpt.votes += 1;
+      pilotPoll.votedBy[login] = optionId;
+      saveJson(STORAGE_KEYS.poll, pilotPoll);
+      renderPilotPoll();
+    }
+
+    function renderPilotPoll() {
+      const total = pilotPoll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+      const userVote = authUser?.role === 'pilot' ? pilotPoll.votedBy[authUser.login] : null;
+      document.getElementById('pilotPollQuestion').textContent = pilotPoll.question;
+      document.getElementById('pilotPollOptions').innerHTML = pilotPoll.options.map(o => {
+        const pct = Math.round((o.votes / total) * 100);
+        const isSelected = userVote === o.id;
+        return `
+          <button type="button" onclick="votePilotPoll('${o.id}')" class="w-full text-left p-2.5 rounded-xl border transition-colors ${
+            isSelected ? 'bg-cobalt/15 border-cobalt text-white' : 'bg-card border-white/10 hover:border-slate-500 text-slate-300'
+          }">
+            <div class="flex items-center justify-between gap-2 text-xs font-medium mb-1.5">
+              <span>${esc(o.label)}</span>
+              <span class="tabular-nums text-slate-400">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+              <div class="h-full rounded-full ${isSelected ? 'bg-cobalt' : 'bg-slate-500'}" style="width:${pct}%"></div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function logoutAuth() {
+      authUser = null;
+      try { localStorage.removeItem(STORAGE_KEYS.session); } catch {}
+      renderAuthView();
+    }
+
+    function renderAuthView() {
+      const loginView = document.getElementById('authLoginView');
+      const pilotView = document.getElementById('pilotCabinetView');
+      const orgView = document.getElementById('orgCabinetView');
+      loginView.classList.add('hidden');
+      pilotView.classList.add('hidden');
+      orgView.classList.add('hidden');
+
+      if (!authUser) {
+        loginView.classList.remove('hidden');
+        return;
+      }
+
+      if (authUser.role === 'pilot') {
+        const acc = pilotAccounts[authUser.login] || { login: authUser.login, name: authUser.name, car: '', cls: 'Анлим', bio: '', photo: '' };
+        document.getElementById('pilotProfileName').value = acc.name || '';
+        document.getElementById('pilotProfileCar').value = acc.car || '';
+        document.getElementById('pilotProfileClass').value = acc.cls || 'Анлим';
+        document.getElementById('pilotProfileBio').value = acc.bio || '';
+        document.getElementById('pilotProfileSavedMsg').textContent = '';
+        renderPilotAvatar(acc);
+        renderPilotPoll();
+        pilotView.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('orgCabinetLogin').textContent = `Панель организатора · ${authUser.name}`;
+      orgView.classList.remove('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAuthView);
+  </script>
+</body>
+</html>
