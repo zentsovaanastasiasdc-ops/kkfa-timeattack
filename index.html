@@ -195,6 +195,9 @@
       <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
         Календарь
       </button>
+      <button data-tab="regulation" onclick="switchTab('regulation')" class="nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors">
+        Регламент
+      </button>
     </nav>
 
     <!-- ВКЛАДКА 1: СЕЗОН (ОБЩИЙ ЗАЧЁТ) — БЕЗ СТ.№ И КОМАНДЫ -->
@@ -307,6 +310,43 @@
         <span class="text-xs text-slate-400">Нажмите на этап, чтобы открыть результаты</span>
       </div>
       <div id="calendarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ВКЛАДКА 5: РЕГЛАМЕНТ -->
+    <section id="tab-regulation" class="tab-panel hidden space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="regulationTitle" class="text-sm font-bold text-slate-100">Регламент сезона 2026</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Положение (общий регламент) Чемпионата и Кубка Краснодарского края по ралли-спринту</p>
+        </div>
+        <span id="regulationBadge" class="px-2.5 py-1 rounded-full bg-cobalt/15 border border-cobalt/35 text-blue-300 text-[11px] font-semibold">
+          PDF · 2026
+        </span>
+      </div>
+
+      <div id="regulationViewerWrap" class="bg-card border subtle-border rounded-2xl overflow-hidden">
+        <iframe id="regulationFrame" src="" title="Предпросмотр регламента PDF"
+          class="w-full h-[65vh] sm:h-[75vh] min-h-[420px] bg-bgBase border-0"></iframe>
+      </div>
+
+      <div id="regulationEmptyState" class="hidden bg-card border subtle-border rounded-2xl p-10 text-center space-y-1.5">
+        <div class="text-sm font-semibold text-slate-200">Регламент для этого сезона пока не загружен</div>
+        <p class="text-xs text-slate-400">Как только файл появится, здесь откроется его предпросмотр и кнопка скачивания.</p>
+      </div>
+
+      <div id="regulationActions" class="flex flex-wrap items-center gap-2.5">
+        <a id="regulationDownloadBtn" href="#" download
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Скачать Регламент
+        </a>
+        <a id="regulationOpenBtn" href="#" target="_blank" rel="noopener"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs sm:text-sm font-semibold text-slate-200 transition-colors">
+          Открыть в новой вкладке
+        </a>
+      </div>
     </section>
 
   </main>
@@ -504,10 +544,11 @@
       '2027': '1g6vFW7ChTBPl-VSUez2KVnrqMUwVv0_rjeM4T5bzAGg'
     };
 
-    // Логин и дополнительный код доступа для организаторов (можно поменять на свои)
-    const ORGANIZER_AUTH = {
-      login: 'admin',
-      accessCode: 'KKFA-2027'
+    // Пути к PDF-файлам регламента по сезонам (положите PDF в ту же папку, что и index.html)
+    const REGULATION_FILES = {
+      '2026': 'Reglament_ChiK_KK_ralli_sprint_Time_Attack_KKFA_2026.pdf',
+      '2025': '',
+      '2027': ''
     };
 
     const STAGE_SHEETS = ['ФИНАЛ', '5 этап', '4 этап', '3 этап', '2 этап', '1 этап'];
@@ -918,6 +959,27 @@
     // =============================================
     // 5. НАВИГАЦИЯ И ФИЛЬТРЫ
     // =============================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = 'nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ' +
+          (isActive
+            ? 'bg-cobalt text-white'
+            : 'text-slate-400 hover:text-white hover:bg-surface/60');
+      });
+
+      if (tabName === 'regulation') {
+        renderRegulation();
+      }
+    }
+
     function changeSeason(year) {
       state.season = year;
       document.getElementById('seasonBadge').innerHTML = year === '2026'
@@ -925,19 +987,41 @@
         : `СЕЗОН ${year}`;
       document.getElementById('heroTitle').textContent = `TIME ATTACK.KKFA – ${year} · Усть-Лабинск, СТК «Пилот»`;
       document.getElementById('calendarTitle').textContent = `Календарь сезона ${year}`;
+      renderRegulation();
       refreshAllData();
     }
+    function renderRegulation() {
+      const file = REGULATION_FILES[state.season] || '';
+      const title = document.getElementById('regulationTitle');
+      const badge = document.getElementById('regulationBadge');
+      const wrap = document.getElementById('regulationViewerWrap');
+      const frame = document.getElementById('regulationFrame');
+      const empty = document.getElementById('regulationEmptyState');
+      const actions = document.getElementById('regulationActions');
+      const dlBtn = document.getElementById('regulationDownloadBtn');
+      const openBtn = document.getElementById('regulationOpenBtn');
 
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      if (!title) return;
+      title.textContent = `Регламент сезона ${state.season}`;
+      badge.textContent = `PDF · ${state.season}`;
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
-        btn.className = 'nav-tab shrink-0 whitespace-nowrap px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ' +
-          (active ? 'bg-cobalt text-white shadow-md shadow-blue-950/40' : 'text-slate-400 hover:text-white hover:bg-surface');
-      });
+      if (!file) {
+        wrap.classList.add('hidden');
+        actions.classList.add('hidden');
+        empty.classList.remove('hidden');
+        frame.src = '';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      wrap.classList.remove('hidden');
+      actions.classList.remove('hidden');
+      if (frame.getAttribute('src') !== file) {
+        frame.src = file;
+      }
+      dlBtn.href = file;
+      dlBtn.setAttribute('download', file);
+      openBtn.href = file;
     }
 
     function selectStage(stageName) {
@@ -1127,6 +1211,7 @@
       renderStageTable();
       renderSchedule();
       renderCalendar();
+      renderRegulation();
     }
 
     function esc(s) {
@@ -1170,4 +1255,5 @@
     });
   </script>
 </body>
+</html>
 </html>
