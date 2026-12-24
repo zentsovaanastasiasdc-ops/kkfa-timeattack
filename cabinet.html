@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -113,7 +115,7 @@
               <input id="pilotRegNameInput" type="text" placeholder="Иван Петров"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
             </div>
-            <p class="text-[11px] text-slate-400">После входа вы сможете загрузить фотографию, заполнить блок «О себе» и участвовать в опросах.</p>
+            <p class="text-[11px] text-slate-400">После входа вы сможете загрузить фотографию, выбрать несколько классов, заполнить «О себе» и участвовать в опросах.</p>
             <button id="pilotSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-sm font-bold text-white transition-colors">
               Войти как пилот
             </button>
@@ -145,7 +147,10 @@
       <section id="pilotCabinetView" class="hidden bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
         <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60 flex items-center justify-between gap-3">
           <div>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-blue-300 text-[10px] font-bold uppercase tracking-wider">Пилот</span>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-blue-300 text-[10px] font-bold uppercase tracking-wider">Пилот</span>
+              <span id="pilotModerationBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold">На модерации</span>
+            </div>
             <h1 class="text-base sm:text-lg font-bold text-white mt-0.5">Личный кабинет пилота</h1>
           </div>
           <button onclick="logoutAuth()" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surface border subtle-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
@@ -173,25 +178,18 @@
                 <input id="pilotProfileName" type="text" placeholder="Ваше имя и фамилия"
                   class="w-full px-3.5 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm font-semibold text-white" />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Автомобиль</label>
-                  <input id="pilotProfileCar" type="text" placeholder="Например: Honda Civic"
-                    class="w-full px-3 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Класс</label>
-                  <select id="pilotProfileClass" class="w-full px-3 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200">
-                    <option value="Анлим">Анлим</option>
-                    <option value="ГТ">ГТ</option>
-                    <option value="Турбо Сток">Турбо Сток</option>
-                    <option value="Стандарт 2">Стандарт 2</option>
-                    <option value="Стандарт 1">Стандарт 1</option>
-                    <option value="Спорт">Спорт</option>
-                  </select>
-                </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Автомобиль</label>
+                <input id="pilotProfileCar" type="text" placeholder="Например: Honda Civic"
+                  class="w-full px-3.5 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-slate-200" />
               </div>
             </div>
+          </div>
+
+          <!-- Выбор нескольких классов -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Классы участия (можно выбрать несколько)</label>
+            <div id="pilotClassCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
 
           <!-- О себе -->
@@ -199,12 +197,13 @@
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">О себе</label>
             <textarea id="pilotProfileBio" rows="3" placeholder="Расскажите о себе, опыте в автоспорте и целях на сезон…"
               class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-slate-200 placeholder:text-slate-500 resize-none"></textarea>
-            <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center justify-between gap-2 mt-2">
               <span id="pilotProfileSavedMsg" class="text-xs text-emerald-400 font-medium"></span>
-              <button type="button" onclick="savePilotProfile()" class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
-                Сохранить профиль
+              <button type="button" onclick="savePilotProfile()" class="px-4 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors shrink-0">
+                Отправить на модерацию
               </button>
             </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">После сохранения и одобрения организатором ваша карточка появится во вкладке «Пилот» на главной странице.</p>
           </div>
 
           <!-- Опросы для пилотов -->
@@ -231,7 +230,21 @@
           </button>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-4">
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Модерация профилей -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">Модерация профилей пилотов</h2>
+                <p class="text-[11px] text-slate-400">Одобренные карточки сразу отображаются на главной странице во вкладке «Пилот»</p>
+              </div>
+              <button type="button" onclick="loadModerationProfiles()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-[#232B3D] border subtle-border text-[11px] font-semibold text-white transition-colors">
+                Обновить
+              </button>
+            </div>
+            <div id="orgModerationList" class="space-y-2.5"></div>
+          </div>
+
           <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-2.5">
             <div class="text-xs font-semibold text-slate-400">Рабочие Google Таблицы</div>
             <a href="https://docs.google.com/spreadsheets/d/1TnLWrPBCAZaIsUHUvkBAHJdRgtcMEGtmzPRGC5n2g9U/edit" target="_blank" rel="noopener"
@@ -252,45 +265,53 @@
   </main>
 
   <script>
+    // =============================================
+    // ПОДКЛЮЧЕНИЕ SUPABASE (база данных и пароли)
+    // =============================================
+    const SUPABASE_URL = 'https://uflvuampyddbhrpoypdy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nk3hlzwRvtTrXynaytkEfg_2tMIKy80';
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     // Логин и дополнительный код доступа для организаторов
     const ORGANIZER_AUTH = {
       login: 'admin',
       accessCode: 'KKFA-2027'
     };
 
+    const AVAILABLE_CLASSES = ['Анлим', 'ГТ', 'Турбо Сток', 'Стандарт 2', 'Стандарт 1', 'Спорт'];
+
     const STORAGE_KEYS = {
       session: 'kkfa_auth_session',
-      accounts: 'kkfa_pilot_accounts',
       poll: 'kkfa_pilot_poll'
     };
 
+    const POLL_ID = 'format_2027';
     const DEFAULT_POLL = {
       question: 'Какой формат тренировок вам удобнее на этапах 2027 года?',
       options: [
-        { id: 'open', label: 'Открытый пит-лейн (свободные заезды)', votes: 14 },
-        { id: 'groups', label: 'По классам (отдельные сессии по 15 мин)', votes: 9 },
-        { id: 'reverse', label: 'Добавить обратную конфигурацию трассы', votes: 6 },
+        { id: 'open', label: 'Открытый пит-лейн (свободные заезды)', votes: 0 },
+        { id: 'groups', label: 'По классам (отдельные сессии по 15 мин)', votes: 0 },
+        { id: 'reverse', label: 'Добавить обратную конфигурацию трассы', votes: 0 },
       ],
       votedBy: {}
     };
-
-    let pilotAuthMode = 'login';
-    let authUser = loadJson(STORAGE_KEYS.session, null);
-    let pilotAccounts = loadJson(STORAGE_KEYS.accounts, {});
-    let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
 
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+      } catch { return fallback; }
     }
-
     function saveJson(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
+
+    let pilotAuthMode = 'login';
+    let authUser = loadJson(STORAGE_KEYS.session, null);
+    let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
+    let currentProfile = null;
 
     function clean(s) {
       return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
@@ -298,6 +319,53 @@
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderClassCheckboxes(selectedCsv = 'Анлим') {
+      const selected = String(selectedCsv || '')
+        .split(',')
+        .map(s => clean(s))
+        .filter(Boolean);
+      const wrap = document.getElementById('pilotClassCheckboxes');
+      if (!wrap) return;
+      wrap.innerHTML = AVAILABLE_CLASSES.map(cls => {
+        const checked = selected.includes(clean(cls));
+        return `
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-bgBase border ${checked ? 'border-cobalt bg-cobalt/10' : 'subtle-border'} cursor-pointer text-xs font-semibold text-slate-200 transition-colors">
+            <input type="checkbox" value="${esc(cls)}" ${checked ? 'checked' : ''} onchange="syncClassCheckboxStyle(this)"
+              class="accent-[#1D63FF] w-3.5 h-3.5 rounded" />
+            <span>${esc(cls)}</span>
+          </label>`;
+      }).join('');
+    }
+
+    function syncClassCheckboxStyle(input) {
+      const label = input.closest('label');
+      if (!label) return;
+      label.classList.toggle('border-cobalt', input.checked);
+      label.classList.toggle('bg-cobalt/10', input.checked);
+      label.classList.toggle('subtle-border', !input.checked);
+    }
+
+    function getSelectedClassesCsv() {
+      const checked = Array.from(document.querySelectorAll('#pilotClassCheckboxes input[type="checkbox"]:checked'))
+        .map(el => el.value);
+      return checked.length ? checked.join(', ') : 'Анлим';
+    }
+
+    function updateModerationBadge(status) {
+      const badge = document.getElementById('pilotModerationBadge');
+      if (!badge) return;
+      if (status === 'approved') {
+        badge.textContent = 'Одобрено (опубликовано)';
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold';
+      } else if (status === 'rejected') {
+        badge.textContent = 'Отклонено — исправьте и отправьте снова';
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold';
+      } else {
+        badge.textContent = 'На модерации';
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold';
+      }
     }
 
     function setAuthRole(role) {
@@ -331,54 +399,106 @@
       el.classList.remove('hidden');
     }
 
-    function handlePilotLogin(e) {
-      e.preventDefault();
-      const login = document.getElementById('pilotLoginInput').value.trim();
-      const password = document.getElementById('pilotPassInput').value.trim();
-      const regName = document.getElementById('pilotRegNameInput').value.trim();
-
-      if (!login || !password) return showAuthError('Введите логин и пароль.');
-
-      if (pilotAuthMode === 'register') {
-        if (pilotAccounts[login]) {
-          return showAuthError('Такой логин уже занят. Выберите другой или войдите.');
-        }
-        pilotAccounts[login] = { login, password, name: regName || login, car: '', cls: 'Анлим', bio: '', photo: '' };
-        saveJson(STORAGE_KEYS.accounts, pilotAccounts);
-      } else {
-        const acc = pilotAccounts[login];
-        if (!acc || acc.password !== password) {
-          return showAuthError('Неверный логин или пароль. Если вы впервые здесь — нажмите «Регистрация».');
-        }
-      }
-
-      authUser = { role: 'pilot', login, name: pilotAccounts[login].name };
-      saveJson(STORAGE_KEYS.session, authUser);
-      renderAuthView();
+    function normalizeEmail(login) {
+      return login.includes('@') ? login : `${login.toLowerCase().replace(/[^a-z0-9._-]/g, '_')}@kkfa.local`;
     }
 
     function handleOrgLogin(e) {
       e.preventDefault();
       const login = document.getElementById('orgLoginInput').value.trim();
       const code = document.getElementById('orgCodeInput').value.trim();
-      if (clean(login) !== clean(ORGANIZER_AUTH.login) || code !== ORGANIZER_AUTH.accessCode) {
-        return showAuthError('Неверный логин или код доступа организатора.');
+      if (login === ORGANIZER_AUTH.login && code === ORGANIZER_AUTH.accessCode) {
+        authUser = { role: 'organizer', name: login };
+        saveJson(STORAGE_KEYS.session, authUser);
+        document.getElementById('authErrorMsg').classList.add('hidden');
+        renderAuthView();
+      } else {
+        showAuthError('Неверный логин организатора или дополнительный код доступа.');
       }
-      authUser = { role: 'organizer', name: login };
-      saveJson(STORAGE_KEYS.session, authUser);
-      renderAuthView();
     }
 
-    function handlePilotPhotoChange(e) {
+    async function handlePilotLogin(e) {
+      e.preventDefault();
+      const login = document.getElementById('pilotLoginInput').value.trim();
+      const password = document.getElementById('pilotPassInput').value.trim();
+      const regName = document.getElementById('pilotRegNameInput').value.trim();
+      const btn = document.getElementById('pilotSubmitBtn');
+
+      if (!login || !password) return showAuthError('Введите логин (или email) и пароль.');
+      if (password.length < 6) return showAuthError('Пароль должен быть не менее 6 символов.');
+      if (!sb) return showAuthError('Не удалось загрузить библиотеку Supabase. Проверьте интернет.');
+
+      const email = normalizeEmail(login);
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Подождите…';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+
+      try {
+        if (pilotAuthMode === 'register') {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.user) throw new Error('Не удалось создать пользователя.');
+
+          const profileName = regName || login;
+          await sb.from('profiles').upsert({
+            id: data.user.id,
+            name: profileName,
+            car: '',
+            cls: 'Анлим',
+            bio: '',
+            photo_url: '',
+            status: 'pending'
+          });
+
+          authUser = { role: 'pilot', id: data.user.id, login: email, name: profileName };
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (!data.user) throw new Error('Пользователь не найден.');
+
+          const { data: prof } = await sb.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
+          authUser = { role: 'pilot', id: data.user.id, login: email, name: prof?.name || login };
+        }
+
+        saveJson(STORAGE_KEYS.session, authUser);
+        await renderAuthView();
+      } catch (err) {
+        const m = String(err?.message || '');
+        if (m.includes('Invalid login credentials')) {
+          showAuthError('Неверный логин/email или пароль.');
+        } else if (m.includes('User already registered')) {
+          showAuthError('Такой аккаунт уже зарегистрирован. Переключитесь на «Вход».');
+        } else if (m.includes('Email not confirmed')) {
+          showAuthError('Подтвердите email (или отключите Confirm email в настройках Supabase).');
+        } else {
+          showAuthError(m || 'Ошибка авторизации. Попробуйте ещё раз.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    async function handlePilotPhotoChange(e) {
       const file = e.target.files?.[0];
       if (!file || authUser?.role !== 'pilot') return;
       const reader = new FileReader();
-      reader.onload = () => {
-        const acc = pilotAccounts[authUser.login];
-        if (!acc) return;
-        acc.photo = String(reader.result || '');
-        saveJson(STORAGE_KEYS.accounts, pilotAccounts);
-        renderPilotAvatar(acc);
+      reader.onload = async () => {
+        const photoUrl = String(reader.result || '');
+        if (!currentProfile) currentProfile = { name: authUser.name, car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending' };
+        currentProfile.photo_url = photoUrl;
+        currentProfile.status = 'pending';
+        renderPilotAvatar({ photo: photoUrl, name: currentProfile.name, login: authUser.login });
+        updateModerationBadge('pending');
+        if (sb && authUser.id) {
+          await sb.from('profiles').upsert({
+            id: authUser.id,
+            ...currentProfile,
+            status: 'pending',
+            updated_at: new Date().toISOString()
+          });
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -386,8 +506,9 @@
     function renderPilotAvatar(acc) {
       const img = document.getElementById('pilotAvatarImg');
       const fallback = document.getElementById('pilotAvatarFallback');
-      if (acc.photo) {
-        img.src = acc.photo;
+      const src = acc.photo || acc.photo_url || '';
+      if (src) {
+        img.src = src;
         img.classList.remove('hidden');
         fallback.classList.add('hidden');
       } else {
@@ -397,42 +518,134 @@
       }
     }
 
-    function savePilotProfile() {
+    async function savePilotProfile() {
       if (authUser?.role !== 'pilot') return;
-      const acc = pilotAccounts[authUser.login];
-      if (!acc) return;
-      acc.name = document.getElementById('pilotProfileName').value.trim() || acc.login;
-      acc.car = document.getElementById('pilotProfileCar').value.trim();
-      acc.cls = document.getElementById('pilotProfileClass').value;
-      acc.bio = document.getElementById('pilotProfileBio').value.trim();
-      authUser.name = acc.name;
-      saveJson(STORAGE_KEYS.accounts, pilotAccounts);
+      const name = document.getElementById('pilotProfileName').value.trim() || authUser.login;
+      const car = document.getElementById('pilotProfileCar').value.trim();
+      const cls = getSelectedClassesCsv();
+      const bio = document.getElementById('pilotProfileBio').value.trim();
+      const photo_url = currentProfile?.photo_url || '';
+
+      currentProfile = { name, car, cls, bio, photo_url, status: 'pending' };
+      authUser.name = name;
       saveJson(STORAGE_KEYS.session, authUser);
-      renderPilotAvatar(acc);
+      renderPilotAvatar({ photo_url, name, login: authUser.login });
+      updateModerationBadge('pending');
+
       const msg = document.getElementById('pilotProfileSavedMsg');
-      msg.textContent = 'Профиль сохранён';
-      setTimeout(() => { msg.textContent = ''; }, 2500);
+      if (sb && authUser.id) {
+        const { error } = await sb.from('profiles').upsert({
+          id: authUser.id,
+          name,
+          car,
+          cls,
+          bio,
+          photo_url,
+          status: 'pending',
+          updated_at: new Date().toISOString()
+        });
+        msg.textContent = error ? 'Ошибка сохранения: ' + error.message : 'Отправлено на модерацию администратору';
+      } else {
+        msg.textContent = 'Сохранено локально';
+      }
+      setTimeout(() => { msg.textContent = ''; }, 3500);
     }
 
-    function votePilotPoll(optionId) {
-      if (authUser?.role !== 'pilot') return;
-      const login = authUser.login;
-      const prev = pilotPoll.votedBy[login];
-      if (prev === optionId) return;
-      if (prev) {
-        const prevOpt = pilotPoll.options.find(o => o.id === prev);
-        if (prevOpt && prevOpt.votes > 0) prevOpt.votes -= 1;
+    // МОДЕРАЦИЯ ПРОФИЛЕЙ (ДЛЯ ОРГАНИЗАТОРА)
+    async function loadModerationProfiles() {
+      const wrap = document.getElementById('orgModerationList');
+      if (!wrap) return;
+      if (!sb) {
+        wrap.innerHTML = '<div class="text-xs text-slate-400">Supabase не подключён.</div>';
+        return;
       }
-      const nextOpt = pilotPoll.options.find(o => o.id === optionId);
-      if (nextOpt) nextOpt.votes += 1;
-      pilotPoll.votedBy[login] = optionId;
-      saveJson(STORAGE_KEYS.poll, pilotPoll);
+      wrap.innerHTML = '<div class="text-xs text-slate-400">Загрузка профилей…</div>';
+      const { data, error } = await sb.from('profiles').select('*').order('updated_at', { ascending: false });
+      if (error) {
+        wrap.innerHTML = `<div class="text-xs text-racingRed">Ошибка загрузки: ${esc(error.message)}</div>`;
+        return;
+      }
+      if (!Array.isArray(data) || !data.length) {
+        wrap.innerHTML = '<div class="text-xs text-slate-400 bg-bgBase border subtle-border rounded-xl p-4">Пока нет зарегистрированных профилей пилотов.</div>';
+        return;
+      }
+
+      wrap.innerHTML = data.map(p => {
+        const st = p.status || 'pending';
+        const stLabel = st === 'approved' ? 'Одобрено' : (st === 'rejected' ? 'Отклонено' : 'На модерации');
+        const stCls = st === 'approved'
+          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+          : (st === 'rejected' ? 'bg-racingRed/15 border-racingRed/40 text-racingRed' : 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+        const avatar = p.photo_url
+          ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-12 h-12 rounded-xl object-cover border subtle-border shrink-0" />`
+          : `<div class="w-12 h-12 rounded-xl bg-cobalt/20 border border-cobalt/40 flex items-center justify-center text-cobalt font-extrabold shrink-0">${esc((p.name || 'П').charAt(0).toUpperCase())}</div>`;
+        const classes = String(p.cls || '').split(',').map(c => c.trim()).filter(Boolean)
+          .map(c => `<span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[10px] font-semibold text-blue-300">${esc(c)}</span>`).join(' ');
+
+        return `
+          <div class="bg-bgBase border subtle-border rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-start gap-3">
+              ${avatar}
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-sm font-bold text-white">${esc(p.name || 'Без имени')}</div>
+                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${stCls}">${stLabel}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">${esc(p.car || 'Автомобиль не указан')}</div>
+                <div class="flex flex-wrap gap-1 mt-1.5">${classes}</div>
+              </div>
+            </div>
+            ${p.bio ? `<p class="text-xs text-slate-300 bg-card border subtle-border rounded-lg p-2.5">${esc(p.bio)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="moderateProfile('${p.id}', 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors">
+                Одобрить
+              </button>
+              <button type="button" onclick="moderateProfile('${p.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-racingRed/20 border subtle-border hover:border-racingRed/40 text-xs font-bold text-slate-200 hover:text-racingRed transition-colors">
+                Отклонить
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function moderateProfile(id, status) {
+      if (!sb) return;
+      const { error } = await sb.from('profiles').update({ status }).eq('id', id);
+      if (error) {
+        alert('Ошибка модерации: ' + error.message);
+        return;
+      }
+      await loadModerationProfiles();
+    }
+
+    async function loadPollFromSupabase() {
+      if (!sb) return;
+      const { data } = await sb.from('poll_votes').select('option_id, user_id').eq('poll_id', POLL_ID);
+      if (!Array.isArray(data)) return;
+      pilotPoll.options.forEach(o => { o.votes = 0; });
+      pilotPoll.votedBy = {};
+      data.forEach(row => {
+        const opt = pilotPoll.options.find(o => o.id === row.option_id);
+        if (opt) opt.votes += 1;
+        pilotPoll.votedBy[row.user_id] = row.option_id;
+      });
+    }
+
+    async function votePilotPoll(optionId) {
+      if (authUser?.role !== 'pilot' || !authUser.id) return;
+      if (sb) {
+        await sb.from('poll_votes').upsert(
+          { poll_id: POLL_ID, option_id: optionId, user_id: authUser.id },
+          { onConflict: 'poll_id,user_id' }
+        );
+        await loadPollFromSupabase();
+      }
       renderPilotPoll();
     }
 
     function renderPilotPoll() {
       const total = pilotPoll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
-      const userVote = authUser?.role === 'pilot' ? pilotPoll.votedBy[authUser.login] : null;
+      const userVote = authUser?.role === 'pilot' ? pilotPoll.votedBy[authUser.id] : null;
       document.getElementById('pilotPollQuestion').textContent = pilotPoll.question;
       document.getElementById('pilotPollOptions').innerHTML = pilotPoll.options.map(o => {
         const pct = Math.round((o.votes / total) * 100);
@@ -452,13 +665,17 @@
       }).join('');
     }
 
-    function logoutAuth() {
+    async function logoutAuth() {
+      if (sb && authUser?.role === 'pilot') {
+        try { await sb.auth.signOut(); } catch {}
+      }
       authUser = null;
+      currentProfile = null;
       try { localStorage.removeItem(STORAGE_KEYS.session); } catch {}
       renderAuthView();
     }
 
-    function renderAuthView() {
+    async function renderAuthView() {
       const loginView = document.getElementById('authLoginView');
       const pilotView = document.getElementById('pilotCabinetView');
       const orgView = document.getElementById('orgCabinetView');
@@ -472,13 +689,20 @@
       }
 
       if (authUser.role === 'pilot') {
-        const acc = pilotAccounts[authUser.login] || { login: authUser.login, name: authUser.name, car: '', cls: 'Анлим', bio: '', photo: '' };
+        let acc = { name: authUser.name || '', car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending' };
+        if (sb && authUser.id) {
+          const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+          if (data) acc = data;
+          await loadPollFromSupabase();
+        }
+        currentProfile = acc;
         document.getElementById('pilotProfileName').value = acc.name || '';
         document.getElementById('pilotProfileCar').value = acc.car || '';
-        document.getElementById('pilotProfileClass').value = acc.cls || 'Анлим';
+        renderClassCheckboxes(acc.cls || 'Анлим');
         document.getElementById('pilotProfileBio').value = acc.bio || '';
         document.getElementById('pilotProfileSavedMsg').textContent = '';
-        renderPilotAvatar(acc);
+        updateModerationBadge(acc.status || 'pending');
+        renderPilotAvatar({ ...acc, login: authUser.login });
         renderPilotPoll();
         pilotView.classList.remove('hidden');
         return;
@@ -486,6 +710,7 @@
 
       document.getElementById('orgCabinetLogin').textContent = `Панель организатора · ${authUser.name}`;
       orgView.classList.remove('hidden');
+      await loadModerationProfiles();
     }
 
     window.addEventListener('DOMContentLoaded', renderAuthView);
