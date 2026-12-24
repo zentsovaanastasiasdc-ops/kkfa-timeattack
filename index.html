@@ -140,6 +140,13 @@
         </div>
 
         <span id="headerStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mr-1" title="Статус подключения к Google Таблицам"></span>
+
+        <a id="authBtn" href="cabinet.html" class="flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors shrink-0">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cobalt" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="authBtnLabel">Войти</span>
+        </a>
       </div>
     </div>
   </header>
@@ -312,6 +319,181 @@
     </div>
   </footer>
 
+  <!-- МОДАЛЬНОЕ ОКНО: ВХОД И ЛИЧНЫЙ КАБИНЕТ -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-card border subtle-border rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <!-- Шапка модального окна -->
+      <div class="flex items-center justify-between px-5 py-4 border-b subtle-border bg-surface/60">
+        <h2 id="authModalTitle" class="text-sm sm:text-base font-bold text-white">Личный кабинет</h2>
+        <button onclick="closeAuthModal()" aria-label="Закрыть" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-surface transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ФОРМА ВХОДА (если не авторизован) -->
+      <div id="authLoginView" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-bgBase border subtle-border rounded-xl">
+          <button type="button" id="roleTabPilot" onclick="setAuthRole('pilot')" class="py-2 rounded-lg text-xs font-bold transition-colors bg-cobalt text-white">
+            Пилот
+          </button>
+          <button type="button" id="roleTabOrg" onclick="setAuthRole('organizer')" class="py-2 rounded-lg text-xs font-bold transition-colors text-slate-400 hover:text-white">
+            Организатор
+          </button>
+        </div>
+
+        <!-- Форма пилота -->
+        <form id="pilotLoginForm" onsubmit="handlePilotLogin(event)" class="space-y-3">
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" id="pilotModeLogin" onclick="setPilotAuthMode('login')" class="font-bold text-white border-b-2 border-cobalt pb-0.5">Вход</button>
+            <button type="button" id="pilotModeRegister" onclick="setPilotAuthMode('register')" class="font-semibold text-slate-400 hover:text-white pb-0.5">Регистрация</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Логин (или email)</label>
+            <input id="pilotLoginInput" type="text" required placeholder="Например: pilot_ivan"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль</label>
+            <input id="pilotPassInput" type="password" required placeholder="Введите пароль"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <div id="pilotRegNameWrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Имя и фамилия</label>
+            <input id="pilotRegNameInput" type="text" placeholder="Иван Петров"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <p class="text-[11px] text-slate-400">После входа вы сможете загрузить фото, заполнить «О себе» и участвовать в опросах.</p>
+          <button id="pilotSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-sm font-bold text-white transition-colors">
+            Войти как пилот
+          </button>
+        </form>
+
+        <!-- Форма организатора -->
+        <form id="orgLoginForm" onsubmit="handleOrgLogin(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Логин организатора</label>
+            <input id="orgLoginInput" type="text" required placeholder="admin"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Дополнительный код доступа</label>
+            <input id="orgCodeInput" type="password" required placeholder="Введите код доступа"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-racingRed focus:outline-none text-sm text-white placeholder:text-slate-500" />
+          </div>
+          <p class="text-[11px] text-slate-400">Код выдаётся главным организатором чемпионата KKFA.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-sm font-bold text-white transition-colors">
+            Войти как организатор
+          </button>
+        </form>
+
+        <div id="authErrorMsg" class="hidden px-3 py-2 rounded-xl bg-racingRed/15 border border-racingRed/40 text-xs text-racingRed font-medium"></div>
+      </div>
+
+      <!-- КАБИНЕТ ПИЛОТА -->
+      <div id="pilotCabinetView" class="hidden p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        <!-- Профиль с фото и редактированием -->
+        <div class="flex items-start gap-3">
+          <div class="relative shrink-0">
+            <img id="pilotAvatarImg" src="" alt="Фото пилота" class="hidden w-16 h-16 rounded-2xl object-cover border subtle-border" />
+            <div id="pilotAvatarFallback" class="w-16 h-16 rounded-2xl bg-cobalt/20 border border-cobalt/40 flex items-center justify-center text-cobalt font-extrabold text-xl">
+              <span id="pilotAvatarLetter">П</span>
+            </div>
+            <label class="mt-1.5 block text-center text-[10px] font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">
+              Фото
+              <input id="pilotPhotoInput" type="file" accept="image/*" onchange="handlePilotPhotoChange(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <input id="pilotProfileName" type="text" placeholder="Ваше имя и фамилия"
+              class="w-full px-3 py-1.5 rounded-lg bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm font-bold text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="pilotProfileCar" type="text" placeholder="Автомобиль"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs text-slate-200" />
+              <select id="pilotProfileClass" class="w-full px-2 py-1.5 rounded-lg bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs text-slate-200">
+                <option value="Анлим">Анлим</option>
+                <option value="ГТ">ГТ</option>
+                <option value="Турбо Сток">Турбо Сток</option>
+                <option value="Стандарт 2">Стандарт 2</option>
+                <option value="Стандарт 1">Стандарт 1</option>
+                <option value="Спорт">Спорт</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">О себе</label>
+          <textarea id="pilotProfileBio" rows="2" placeholder="Расскажите о себе, опыте в автоспорте и целях на сезон…"
+            class="w-full px-3 py-2 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-xs text-slate-200 placeholder:text-slate-500 resize-none"></textarea>
+          <div class="flex items-center justify-between mt-1.5">
+            <span id="pilotProfileSavedMsg" class="text-[11px] text-emerald-400 font-medium"></span>
+            <button type="button" onclick="savePilotProfile()" class="px-3 py-1.5 rounded-lg bg-cobalt hover:bg-cobaltHover text-[11px] font-bold text-white transition-colors">
+              Сохранить профиль
+            </button>
+          </div>
+        </div>
+
+        <!-- Опросы для пилотов -->
+        <div class="bg-bgBase border subtle-border rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Опрос для пилотов</span>
+            <span class="px-2 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-[10px] font-semibold text-blue-300">Активен</span>
+          </div>
+          <p id="pilotPollQuestion" class="text-xs text-slate-300 font-medium"></p>
+          <div id="pilotPollOptions" class="space-y-1.5"></div>
+        </div>
+
+        <button onclick="logoutAuth()" class="w-full py-2.5 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs font-bold text-slate-200 transition-colors">
+          Выйти из аккаунта
+        </button>
+      </div>
+
+      <!-- КАБИНЕТ ОРГАНИЗАТОРА -->
+      <div id="orgCabinetView" class="hidden p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold uppercase tracking-wider">Организатор</span>
+            <div id="orgCabinetLogin" class="text-base font-bold text-white mt-1">—</div>
+          </div>
+          <button onclick="refreshAllData()" class="px-3 py-1.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs font-semibold text-white transition-colors">
+            Синхронизировать
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-bgBase border subtle-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">Текущий сезон</div>
+            <div id="orgSeasonLabel" class="text-lg font-extrabold text-white mt-0.5">2026</div>
+          </div>
+          <div class="bg-bgBase border subtle-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400">Пилотов в зачёте</div>
+            <div id="orgPilotsCount" class="text-lg font-extrabold text-emerald-400 tabular-nums mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="bg-bgBase border subtle-border rounded-xl p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-400">Рабочие Google Таблицы</div>
+          <a id="orgLink2026" href="https://docs.google.com/spreadsheets/d/1TnLWrPBCAZaIsUHUvkBAHJdRgtcMEGtmzPRGC5n2g9U/edit" target="_blank" rel="noopener"
+            class="flex items-center justify-between px-3 py-2 rounded-lg bg-card hover:bg-surface border subtle-border text-xs font-semibold text-white transition-colors">
+            <span>Таблица сезона 2026</span>
+            <span class="text-cobalt">Открыть →</span>
+          </a>
+          <a id="orgLink2027" href="https://docs.google.com/spreadsheets/d/1g6vFW7ChTBPl-VSUez2KVnrqMUwVv0_rjeM4T5bzAGg/edit" target="_blank" rel="noopener"
+            class="flex items-center justify-between px-3 py-2 rounded-lg bg-card hover:bg-surface border subtle-border text-xs font-semibold text-white transition-colors">
+            <span>Таблица сезона 2027</span>
+            <span class="text-cobalt">Открыть →</span>
+          </a>
+        </div>
+
+        <button onclick="logoutAuth()" class="w-full py-2.5 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs font-bold text-slate-200 transition-colors">
+          Выйти из кабинета организатора
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =============================================
     // 1. КОНФИГУРАЦИЯ СЕЗОНОВ И ID ТАБЛИЦ
@@ -320,6 +502,12 @@
       '2026': '1TnLWrPBCAZaIsUHUvkBAHJdRgtcMEGtmzPRGC5n2g9U',
       '2025': '',
       '2027': '1g6vFW7ChTBPl-VSUez2KVnrqMUwVv0_rjeM4T5bzAGg'
+    };
+
+    // Логин и дополнительный код доступа для организаторов (можно поменять на свои)
+    const ORGANIZER_AUTH = {
+      login: 'admin',
+      accessCode: 'KKFA-2027'
     };
 
     const STAGE_SHEETS = ['ФИНАЛ', '5 этап', '4 этап', '3 этап', '2 этап', '1 этап'];
@@ -400,6 +588,7 @@
       stageRows: {},
       scheduleRows: [...RACE_DAY_SCHEDULE],
       calendarRows: [...CALENDAR_2026],
+      authUser: null, // { role: 'pilot' | 'organizer', name: string, data?: object }
     };
 
     // =============================================
@@ -944,8 +1133,32 @@
       return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    // =============================================
+    // 7. АВТОРИЗАЦИЯ И ЛИЧНЫЙ КАБИНЕТ
+    // =============================================
+    // 7. СТАТУС АВТОРИЗАЦИИ В ШАПКЕ (из cabinet.html)
+    // =============================================
+    function updateAuthButtonFromStorage() {
+      const label = document.getElementById('authBtnLabel');
+      if (!label) return;
+      try {
+        const raw = localStorage.getItem('kkfa_auth_session');
+        const user = raw ? JSON.parse(raw) : null;
+        if (!user) {
+          label.textContent = 'Войти';
+        } else if (user.role === 'organizer') {
+          label.textContent = 'Админ';
+        } else {
+          label.textContent = (user.name || 'Кабинет').split(' ')[0];
+        }
+      } catch {
+        label.textContent = 'Войти';
+      }
+    }
+
     // Старт приложения
     window.addEventListener('DOMContentLoaded', () => {
+      updateAuthButtonFromStorage();
       switchTab('season');
       renderStagePills();
       renderClassPills('seasonClassFilters', state.seasonClass, 'setSeasonClass', SEASON_CLASS_FILTERS);
