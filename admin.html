@@ -122,6 +122,38 @@
         </div>
 
         <div class="p-5 sm:p-6 space-y-6">
+          <!-- Регистрация на грядущий этап -->
+          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">Регистрация на грядущий этап</h2>
+                <p class="text-[11px] text-slate-400">Вставьте ссылку на Google Форму — в кабинете пилотов появится кнопка регистрации</p>
+              </div>
+              <span id="orgRegStatus" class="text-[11px] font-semibold"></span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Название этапа (необязательно)</label>
+              <input id="orgRegTitleInput" type="text" placeholder="Например: 1 этап · 09.05.2027"
+                class="w-full px-3.5 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Ссылка на Google Форму</label>
+              <input id="orgRegUrlInput" type="url" placeholder="https://docs.google.com/forms/..."
+                class="w-full px-3.5 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveRegistrationLink()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
+                Сохранить ссылку
+              </button>
+              <button type="button" onclick="clearRegistrationLink()" class="px-4 py-2 rounded-xl bg-surface hover:bg-racingRed/20 border subtle-border hover:border-racingRed/40 text-xs sm:text-sm font-semibold text-slate-300 hover:text-racingRed transition-colors">
+                Закрыть регистрацию
+              </button>
+            </div>
+          </div>
+
           <!-- Управление опросом -->
           <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -415,6 +447,61 @@
       setTimeout(() => { statusEl.textContent = ''; }, 3000);
     }
 
+    // Регистрация на этап (Google Форма)
+    async function loadRegistrationLink() {
+      const titleInput = document.getElementById('orgRegTitleInput');
+      const urlInput = document.getElementById('orgRegUrlInput');
+      const statusEl = document.getElementById('orgRegStatus');
+      if (!sb || !titleInput || !urlInput) return;
+
+      const { data } = await sb
+        .from('settings')
+        .select('value')
+        .eq('key', 'stage_registration')
+        .maybeSingle();
+
+      const val = data?.value || {};
+      titleInput.value = val.title || '';
+      urlInput.value = val.url || '';
+      if (statusEl) {
+        statusEl.textContent = val.url ? 'Открыта' : 'Закрыта';
+        statusEl.className = 'text-[11px] font-semibold ' + (val.url ? 'text-emerald-400' : 'text-slate-400');
+      }
+    }
+
+    async function saveRegistrationLink() {
+      const title = document.getElementById('orgRegTitleInput').value.trim();
+      const url = document.getElementById('orgRegUrlInput').value.trim();
+      const statusEl = document.getElementById('orgRegStatus');
+
+      if (!sb) return;
+      if (url && !/^https?:\/\//i.test(url)) {
+        statusEl.textContent = 'Ссылка должна начинаться с https://';
+        statusEl.className = 'text-[11px] font-semibold text-racingRed';
+        return;
+      }
+
+      const { error } = await sb.from('settings').upsert({
+        key: 'stage_registration',
+        value: { title, url },
+        updated_at: new Date().toISOString()
+      });
+
+      if (error) {
+        statusEl.textContent = 'Ошибка сохранения (выполните Шаг 9 SQL)';
+        statusEl.className = 'text-[11px] font-semibold text-racingRed';
+        return;
+      }
+
+      statusEl.textContent = url ? 'Ссылка сохранена!' : 'Регистрация закрыта';
+      statusEl.className = 'text-[11px] font-semibold ' + (url ? 'text-emerald-400' : 'text-slate-400');
+    }
+
+    async function clearRegistrationLink() {
+      document.getElementById('orgRegUrlInput').value = '';
+      await saveRegistrationLink();
+    }
+
     // Модерация
     function statusMiniBadge(st) {
       if (st === 'approved') return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Одобрено</span>';
@@ -625,6 +712,7 @@
       loginView.classList.add('hidden');
       cabView.classList.remove('hidden');
       document.getElementById('orgCabinetLogin').textContent = `Панель организатора · ${authUser.name}`;
+      await loadRegistrationLink();
       await loadPollFromSupabase();
       renderOrgPollEditor();
       await loadModerationProfiles();
