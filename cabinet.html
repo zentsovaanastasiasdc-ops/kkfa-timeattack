@@ -121,20 +121,20 @@
             </button>
           </form>
 
-          <!-- Форма организатора -->
+          <!-- Форма организатора (через Supabase Auth + is_admin) -->
           <form id="orgLoginForm" onsubmit="handleOrgLogin(event)" class="hidden space-y-3.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Логин организатора</label>
-              <input id="orgLoginInput" type="text" required placeholder="admin"
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Email (или логин) организатора</label>
+              <input id="orgLoginInput" type="text" required placeholder="admin@example.com"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Дополнительный код доступа</label>
-              <input id="orgCodeInput" type="password" required placeholder="Введите код доступа"
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль</label>
+              <input id="orgCodeInput" type="password" required placeholder="Введите пароль"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-racingRed focus:outline-none text-sm text-white placeholder:text-slate-500" />
             </div>
-            <p class="text-[11px] text-slate-400">Код выдаётся главным организатором чемпионата KKFA.</p>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-sm font-bold text-white transition-colors">
+            <p class="text-[11px] text-slate-400">Вход защищён через Supabase Auth. Доступ открывается только аккаунтам с флагом <span class="text-slate-200 font-semibold">is_admin = true</span>.</p>
+            <button id="orgSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-sm font-bold text-white transition-colors">
               Войти как организатор
             </button>
           </form>
@@ -170,6 +170,7 @@
                 Загрузить фото
                 <input id="pilotPhotoInput" type="file" accept="image/*" onchange="handlePilotPhotoChange(event)" class="hidden" />
               </label>
+              <span id="pilotPhotoHint" class="mt-0.5 text-[10px] text-slate-500 text-center">Автосжатие до 800px</span>
               <span id="fieldStatusPhoto" class="mt-1 text-[10px] font-bold text-center"></span>
             </div>
 
@@ -317,12 +318,6 @@
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
-
-    // Логин и дополнительный код доступа для организаторов
-    const ORGANIZER_AUTH = {
-      login: 'admin',
-      accessCode: 'KKFA-2027'
-    };
 
     const AVAILABLE_CLASSES = ['Анлим', 'ГТ', 'Турбо Сток', 'Стандарт 2', 'Стандарт 1', 'Спорт'];
     const DEFAULT_FIELD_STATUSES = { name: 'pending', car: 'pending', bio: 'pending', photo: 'pending' };
@@ -490,17 +485,52 @@
       return login.includes('@') ? login : `${login.toLowerCase().replace(/[^a-z0-9._-]/g, '_')}@kkfa.local`;
     }
 
-    function handleOrgLogin(e) {
+    // Защищённый вход организатора через Supabase Auth + проверку is_admin
+    async function handleOrgLogin(e) {
       e.preventDefault();
       const login = document.getElementById('orgLoginInput').value.trim();
-      const code = document.getElementById('orgCodeInput').value.trim();
-      if (login === ORGANIZER_AUTH.login && code === ORGANIZER_AUTH.accessCode) {
-        authUser = { role: 'organizer', name: login };
+      const password = document.getElementById('orgCodeInput').value.trim();
+      const btn = document.getElementById('orgSubmitBtn');
+
+      if (!login || !password) return showAuthError('Введите email/логин и пароль.');
+      if (!sb) return showAuthError('Не удалось загрузить библиотеку Supabase. Проверьте интернет.');
+
+      const email = normalizeEmail(login);
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Проверка прав…';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data.user) throw new Error('Пользователь не найден.');
+
+        const { data: prof, error: pErr } = await sb
+          .from('profiles')
+          .select('name, is_admin')
+          .eq('id', data.user.id)
+          .maybeSingle();
+
+        if (pErr) throw pErr;
+        if (!prof?.is_admin) {
+          await sb.auth.signOut();
+          throw new Error('У этого аккаунта нет прав администратора (is_admin).');
+        }
+
+        authUser = { role: 'organizer', id: data.user.id, login: email, name: prof.name || login };
         saveJson(STORAGE_KEYS.session, authUser);
-        document.getElementById('authErrorMsg').classList.add('hidden');
-        renderAuthView();
-      } else {
-        showAuthError('Неверный логин организатора или дополнительный код доступа.');
+        await renderAuthView();
+      } catch (err) {
+        const m = String(err?.message || '');
+        if (m.includes('Invalid login credentials')) {
+          showAuthError('Неверный email/логин или пароль.');
+        } else {
+          showAuthError(m || 'Ошибка входа организатора.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
       }
     }
 
@@ -568,12 +598,42 @@
       }
     }
 
+    // Автоматическое сжатие фото до 800px в JPEG перед сохранением
+    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Не удалось загрузить изображение'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handlePilotPhotoChange(e) {
       const file = e.target.files?.[0];
       if (!file || authUser?.role !== 'pilot') return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const photoUrl = String(reader.result || '');
+
+      const hint = document.getElementById('pilotPhotoHint');
+      if (hint) hint.textContent = 'Сжимаем фото…';
+
+      try {
+        const photoUrl = await compressImageToDataUrl(file, 800, 0.8);
         if (!currentProfile) {
           currentProfile = { name: authUser.name, car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending', field_statuses: { ...DEFAULT_FIELD_STATUSES } };
         }
@@ -594,8 +654,11 @@
             updated_at: new Date().toISOString()
           });
         }
-      };
-      reader.readAsDataURL(file);
+        const kb = Math.round((photoUrl.length * 0.75) / 1024);
+        if (hint) hint.textContent = `Сжато (${kb} КБ)`;
+      } catch (err) {
+        if (hint) hint.textContent = 'Ошибка сжатия фото';
+      }
     }
 
     function renderPilotAvatar(acc) {
@@ -727,7 +790,7 @@
           is_active: true
         });
         if (error) {
-          statusEl.textContent = 'Ошибка: выполните Шаг 7 SQL';
+          statusEl.textContent = 'Ошибка: проверьте права админа (Шаг 8 SQL)';
           statusEl.className = 'text-[11px] font-semibold text-racingRed';
           return;
         }
@@ -901,7 +964,7 @@
     }
 
     async function logoutAuth() {
-      if (sb && authUser?.role === 'pilot') {
+      if (sb) {
         try { await sb.auth.signOut(); } catch {}
       }
       authUser = null;
