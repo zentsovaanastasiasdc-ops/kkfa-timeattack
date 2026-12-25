@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Личный кабинет — TIME ATTACK.KKFA</title>
+  <title>Личный кабинет пилота — TIME ATTACK.KKFA</title>
   <!-- Иконка вкладки (favicon) в стиле KKFA -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='25' y='4' width='14' height='8' rx='2' fill='%231D63FF'/%3E%3Cline x1='48' y1='14' x2='55' y2='8' stroke='%23E63946' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='23' fill='%23F8FAFC' stroke='%230B0E14' stroke-width='5'/%3E%3Cline x1='32' y1='18' x2='32' y2='22' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='50' x2='32' y2='54' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='14' y1='36' x2='18' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='46' y1='36' x2='50' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='36' x2='44' y2='24' stroke='%23E63946' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%230B0E14'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -77,24 +77,14 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10 flex items-start justify-center">
     <div class="w-full max-w-2xl space-y-5">
 
-      <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
+      <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ ПИЛОТА -->
       <section id="authLoginView" class="bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
         <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60">
-          <h1 class="text-base sm:text-lg font-bold text-white">Личный кабинет TIME ATTACK.KKFA</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Выберите роль для входа</p>
+          <h1 class="text-base sm:text-lg font-bold text-white">Личный кабинет пилота</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Войдите или зарегистрируйтесь для управления профилем</p>
         </div>
 
         <div class="p-5 sm:p-6 space-y-5">
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-bgBase border subtle-border rounded-xl">
-            <button type="button" id="roleTabPilot" onclick="setAuthRole('pilot')" class="py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors bg-cobalt text-white">
-              Пилот
-            </button>
-            <button type="button" id="roleTabOrg" onclick="setAuthRole('organizer')" class="py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors text-slate-400 hover:text-white">
-              Организатор
-            </button>
-          </div>
-
-          <!-- Форма пилота -->
           <form id="pilotLoginForm" onsubmit="handlePilotLogin(event)" class="space-y-3.5">
             <div class="flex items-center gap-3 text-xs sm:text-sm">
               <button type="button" id="pilotModeLogin" onclick="setPilotAuthMode('login')" class="font-bold text-white border-b-2 border-cobalt pb-0.5">Вход</button>
@@ -121,25 +111,13 @@
             </button>
           </form>
 
-          <!-- Форма организатора (через Supabase Auth + is_admin) -->
-          <form id="orgLoginForm" onsubmit="handleOrgLogin(event)" class="hidden space-y-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Email (или логин) организатора</label>
-              <input id="orgLoginInput" type="text" required placeholder="admin@example.com"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль</label>
-              <input id="orgCodeInput" type="password" required placeholder="Введите пароль"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-racingRed focus:outline-none text-sm text-white placeholder:text-slate-500" />
-            </div>
-            <p class="text-[11px] text-slate-400">Вход защищён через Supabase Auth. Доступ открывается только аккаунтам с флагом <span class="text-slate-200 font-semibold">is_admin = true</span>.</p>
-            <button id="orgSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-sm font-bold text-white transition-colors">
-              Войти как организатор
-            </button>
-          </form>
-
           <div id="authErrorMsg" class="hidden px-3 py-2 rounded-xl bg-racingRed/15 border border-racingRed/40 text-xs text-racingRed font-medium"></div>
+
+          <div class="pt-3 border-t subtle-border text-center">
+            <a href="admin.html" class="text-[11px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">
+              Вход для организатора →
+            </a>
+          </div>
         </div>
       </section>
 
@@ -229,90 +207,10 @@
         </div>
       </section>
 
-      <!-- КАБИНЕТ ОРГАНИЗАТОРА -->
-      <section id="orgCabinetView" class="hidden bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
-        <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60 flex items-center justify-between gap-3">
-          <div>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold uppercase tracking-wider">Организатор</span>
-            <h1 id="orgCabinetLogin" class="text-base sm:text-lg font-bold text-white mt-0.5">Панель организатора</h1>
-          </div>
-          <button onclick="logoutAuth()" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surface border subtle-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
-            Выйти
-          </button>
-        </div>
-
-        <div class="p-5 sm:p-6 space-y-6">
-          <!-- Управление опросом -->
-          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold text-white">Управление опросом для пилотов</h2>
-                <p class="text-[11px] text-slate-400">Опубликуйте новый вопрос — он сразу появится в кабинете у всех пилотов</p>
-              </div>
-              <span id="orgPollStatus" class="text-[11px] font-semibold text-emerald-400"></span>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Вопрос</label>
-              <input id="orgPollQuestionInput" type="text" placeholder="Например: Где провести выездной этап 2027?"
-                class="w-full px-3.5 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="block text-[11px] font-semibold text-slate-400">Варианты ответов</label>
-                <button type="button" onclick="addOrgPollOptionInput()" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">+ Добавить вариант</button>
-              </div>
-              <div id="orgPollOptionsInputs" class="space-y-2"></div>
-            </div>
-
-            <button type="button" onclick="publishNewPoll()" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs sm:text-sm font-bold text-white transition-colors">
-              Опубликовать новый опрос
-            </button>
-
-            <div class="pt-2 border-t subtle-border space-y-2">
-              <div class="text-[11px] font-semibold text-slate-400">Текущие результаты голосования</div>
-              <div id="orgPollResults" class="space-y-1.5 text-xs text-slate-300"></div>
-            </div>
-          </div>
-
-          <!-- Модерация профилей -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold text-white">Модерация профилей пилотов</h2>
-                <p class="text-[11px] text-slate-400">Одобряйте или отклоняйте каждое поле отдельно (Имя, Авто, О себе, Фото)</p>
-              </div>
-              <button type="button" onclick="loadModerationProfiles()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-[#232B3D] border subtle-border text-[11px] font-semibold text-white transition-colors">
-                Обновить
-              </button>
-            </div>
-            <div id="orgModerationList" class="space-y-3"></div>
-          </div>
-
-          <div class="bg-bgBase border subtle-border rounded-2xl p-4 space-y-2.5">
-            <div class="text-xs font-semibold text-slate-400">Рабочие Google Таблицы</div>
-            <a href="https://docs.google.com/spreadsheets/d/1TnLWrPBCAZaIsUHUvkBAHJdRgtcMEGtmzPRGC5n2g9U/edit" target="_blank" rel="noopener"
-              class="flex items-center justify-between px-4 py-3 rounded-xl bg-card hover:bg-surface border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors">
-              <span>Таблица сезона 2026</span>
-              <span class="text-cobalt">Открыть →</span>
-            </a>
-            <a href="https://docs.google.com/spreadsheets/d/1g6vFW7ChTBPl-VSUez2KVnrqMUwVv0_rjeM4T5bzAGg/edit" target="_blank" rel="noopener"
-              class="flex items-center justify-between px-4 py-3 rounded-xl bg-card hover:bg-surface border subtle-border text-xs sm:text-sm font-semibold text-white transition-colors">
-              <span>Таблица сезона 2027</span>
-              <span class="text-cobalt">Открыть →</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
     </div>
   </main>
 
   <script>
-    // =============================================
-    // ПОДКЛЮЧЕНИЕ SUPABASE (база данных и пароли)
-    // =============================================
     const SUPABASE_URL = 'https://uflvuampyddbhrpoypdy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_nk3hlzwRvtTrXynaytkEfg_2tMIKy80';
     const sb = window.supabase
@@ -321,11 +219,7 @@
 
     const AVAILABLE_CLASSES = ['Анлим', 'ГТ', 'Турбо Сток', 'Стандарт 2', 'Стандарт 1', 'Спорт'];
     const DEFAULT_FIELD_STATUSES = { name: 'pending', car: 'pending', bio: 'pending', photo: 'pending' };
-
-    const STORAGE_KEYS = {
-      session: 'kkfa_auth_session',
-      poll: 'kkfa_pilot_poll'
-    };
+    const STORAGE_KEYS = { session: 'kkfa_auth_session', poll: 'kkfa_pilot_poll' };
 
     const DEFAULT_POLL = {
       id: 'format_2027',
@@ -339,29 +233,25 @@
     };
 
     function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch { return fallback; }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
     function saveJson(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function clean(s) {
+      return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function normalizeEmail(login) {
+      return login.includes('@') ? login : `${login.toLowerCase().replace(/[^a-z0-9._-]/g, '_')}@kkfa.local`;
     }
 
     let pilotAuthMode = 'login';
     let authUser = loadJson(STORAGE_KEYS.session, null);
     let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
-    if (!pilotPoll.id) pilotPoll.id = 'format_2027';
     let currentProfile = null;
-    let moderationCache = {};
-
-    function clean(s) {
-      return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
-    }
-
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
 
     function getFieldStatuses(profile) {
       const fallback = profile?.status === 'approved'
@@ -380,13 +270,7 @@
     }
 
     function renderPilotFieldBadges(fs) {
-      const map = [
-        ['fieldStatusName', fs.name],
-        ['fieldStatusCar', fs.car],
-        ['fieldStatusBio', fs.bio],
-        ['fieldStatusPhoto', fs.photo],
-      ];
-      map.forEach(([id, st]) => {
+      [['fieldStatusName', fs.name], ['fieldStatusCar', fs.car], ['fieldStatusBio', fs.bio], ['fieldStatusPhoto', fs.photo]].forEach(([id, st]) => {
         const el = document.getElementById(id);
         if (!el) return;
         if (st === 'rejected') {
@@ -403,10 +287,7 @@
     }
 
     function renderClassCheckboxes(selectedCsv = 'Анлим') {
-      const selected = String(selectedCsv || '')
-        .split(',')
-        .map(s => clean(s))
-        .filter(Boolean);
+      const selected = String(selectedCsv || '').split(',').map(s => clean(s)).filter(Boolean);
       const wrap = document.getElementById('pilotClassCheckboxes');
       if (!wrap) return;
       wrap.innerHTML = AVAILABLE_CLASSES.map(cls => {
@@ -429,8 +310,7 @@
     }
 
     function getSelectedClassesCsv() {
-      const checked = Array.from(document.querySelectorAll('#pilotClassCheckboxes input[type="checkbox"]:checked'))
-        .map(el => el.value);
+      const checked = Array.from(document.querySelectorAll('#pilotClassCheckboxes input[type="checkbox"]:checked')).map(el => el.value);
       return checked.length ? checked.join(', ') : 'Анлим';
     }
 
@@ -448,17 +328,6 @@
         badge.textContent = 'На модерации';
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold';
       }
-    }
-
-    function setAuthRole(role) {
-      const isPilot = role === 'pilot';
-      document.getElementById('pilotLoginForm').classList.toggle('hidden', !isPilot);
-      document.getElementById('orgLoginForm').classList.toggle('hidden', isPilot);
-      document.getElementById('authErrorMsg').classList.add('hidden');
-      document.getElementById('roleTabPilot').className = 'py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' +
-        (isPilot ? 'bg-cobalt text-white' : 'text-slate-400 hover:text-white');
-      document.getElementById('roleTabOrg').className = 'py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' +
-        (!isPilot ? 'bg-racingRed text-white' : 'text-slate-400 hover:text-white');
     }
 
     function setPilotAuthMode(mode) {
@@ -481,59 +350,6 @@
       el.classList.remove('hidden');
     }
 
-    function normalizeEmail(login) {
-      return login.includes('@') ? login : `${login.toLowerCase().replace(/[^a-z0-9._-]/g, '_')}@kkfa.local`;
-    }
-
-    // Защищённый вход организатора через Supabase Auth + проверку is_admin
-    async function handleOrgLogin(e) {
-      e.preventDefault();
-      const login = document.getElementById('orgLoginInput').value.trim();
-      const password = document.getElementById('orgCodeInput').value.trim();
-      const btn = document.getElementById('orgSubmitBtn');
-
-      if (!login || !password) return showAuthError('Введите email/логин и пароль.');
-      if (!sb) return showAuthError('Не удалось загрузить библиотеку Supabase. Проверьте интернет.');
-
-      const email = normalizeEmail(login);
-      const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Проверка прав…';
-      document.getElementById('authErrorMsg').classList.add('hidden');
-
-      try {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        if (!data.user) throw new Error('Пользователь не найден.');
-
-        const { data: prof, error: pErr } = await sb
-          .from('profiles')
-          .select('name, is_admin')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-        if (pErr) throw pErr;
-        if (!prof?.is_admin) {
-          await sb.auth.signOut();
-          throw new Error('У этого аккаунта нет прав администратора (is_admin).');
-        }
-
-        authUser = { role: 'organizer', id: data.user.id, login: email, name: prof.name || login };
-        saveJson(STORAGE_KEYS.session, authUser);
-        await renderAuthView();
-      } catch (err) {
-        const m = String(err?.message || '');
-        if (m.includes('Invalid login credentials')) {
-          showAuthError('Неверный email/логин или пароль.');
-        } else {
-          showAuthError(m || 'Ошибка входа организатора.');
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
-    }
-
     async function handlePilotLogin(e) {
       e.preventDefault();
       const login = document.getElementById('pilotLoginInput').value.trim();
@@ -543,7 +359,7 @@
 
       if (!login || !password) return showAuthError('Введите логин (или email) и пароль.');
       if (password.length < 6) return showAuthError('Пароль должен быть не менее 6 символов.');
-      if (!sb) return showAuthError('Не удалось загрузить библиотеку Supabase. Проверьте интернет.');
+      if (!sb) return showAuthError('Не удалось загрузить Supabase. Проверьте интернет.');
 
       const email = normalizeEmail(login);
       const oldText = btn.textContent;
@@ -556,7 +372,6 @@
           const { data, error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
           if (!data.user) throw new Error('Не удалось создать пользователя.');
-
           const profileName = regName || login;
           await sb.from('profiles').upsert({
             id: data.user.id,
@@ -568,44 +383,35 @@
             status: 'pending',
             field_statuses: { ...DEFAULT_FIELD_STATUSES }
           });
-
           authUser = { role: 'pilot', id: data.user.id, login: email, name: profileName };
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
           if (!data.user) throw new Error('Пользователь не найден.');
-
           const { data: prof } = await sb.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
           authUser = { role: 'pilot', id: data.user.id, login: email, name: prof?.name || login };
         }
-
         saveJson(STORAGE_KEYS.session, authUser);
         await renderAuthView();
       } catch (err) {
         const m = String(err?.message || '');
-        if (m.includes('Invalid login credentials')) {
-          showAuthError('Неверный логин/email или пароль.');
-        } else if (m.includes('User already registered')) {
-          showAuthError('Такой аккаунт уже зарегистрирован. Переключитесь на «Вход».');
-        } else if (m.includes('Email not confirmed')) {
-          showAuthError('Подтвердите email (или отключите Confirm email в настройках Supabase).');
-        } else {
-          showAuthError(m || 'Ошибка авторизации. Попробуйте ещё раз.');
-        }
+        if (m.includes('Invalid login credentials')) showAuthError('Неверный логин/email или пароль.');
+        else if (m.includes('User already registered')) showAuthError('Такой аккаунт уже зарегистрирован. Переключитесь на «Вход».');
+        else if (m.includes('Email not confirmed')) showAuthError('Подтвердите email (или отключите Confirm email в Supabase).');
+        else showAuthError(m || 'Ошибка авторизации.');
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
       }
     }
 
-    // Автоматическое сжатие фото до 800px в JPEG перед сохранением
     function compressImageToDataUrl(file, maxWidth = 800, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+        reader.onerror = () => reject(new Error('Ошибка чтения файла'));
         reader.onload = () => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Не удалось загрузить изображение'));
+          img.onerror = () => reject(new Error('Ошибка загрузки изображения'));
           img.onload = () => {
             let { width, height } = img;
             if (width > maxWidth) {
@@ -615,8 +421,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = String(reader.result || '');
@@ -628,7 +433,6 @@
     async function handlePilotPhotoChange(e) {
       const file = e.target.files?.[0];
       if (!file || authUser?.role !== 'pilot') return;
-
       const hint = document.getElementById('pilotPhotoHint');
       if (hint) hint.textContent = 'Сжимаем фото…';
 
@@ -648,15 +452,11 @@
         updateModerationBadge(currentProfile.status, fs);
 
         if (sb && authUser.id) {
-          await sb.from('profiles').upsert({
-            id: authUser.id,
-            ...currentProfile,
-            updated_at: new Date().toISOString()
-          });
+          await sb.from('profiles').upsert({ id: authUser.id, ...currentProfile, updated_at: new Date().toISOString() });
         }
         const kb = Math.round((photoUrl.length * 0.75) / 1024);
         if (hint) hint.textContent = `Сжато (${kb} КБ)`;
-      } catch (err) {
+      } catch {
         if (hint) hint.textContent = 'Ошибка сжатия фото';
       }
     }
@@ -700,15 +500,7 @@
       const msg = document.getElementById('pilotProfileSavedMsg');
       if (sb && authUser.id) {
         const { error } = await sb.from('profiles').upsert({
-          id: authUser.id,
-          name,
-          car,
-          cls,
-          bio,
-          photo_url,
-          status,
-          field_statuses: fs,
-          updated_at: new Date().toISOString()
+          id: authUser.id, name, car, cls, bio, photo_url, status, field_statuses: fs, updated_at: new Date().toISOString()
         });
         msg.textContent = error ? 'Ошибка сохранения: ' + error.message : 'Отправлено на модерацию администратору';
       } else {
@@ -717,207 +509,12 @@
       setTimeout(() => { msg.textContent = ''; }, 3500);
     }
 
-    // =============================================
-    // УПРАВЛЕНИЕ ОПРОСОМ (ДЛЯ ОРГАНИЗАТОРА И ПИЛОТОВ)
-    // =============================================
-    function renderOrgPollEditor() {
-      const qInput = document.getElementById('orgPollQuestionInput');
-      const wrap = document.getElementById('orgPollOptionsInputs');
-      if (!qInput || !wrap) return;
-      qInput.value = pilotPoll.question || '';
-      wrap.innerHTML = '';
-      (pilotPoll.options || []).forEach(opt => addOrgPollOptionInput(opt.label));
-      if (!wrap.children.length) {
-        addOrgPollOptionInput('');
-        addOrgPollOptionInput('');
-      }
-      renderOrgPollResults();
-    }
-
-    function addOrgPollOptionInput(value = '') {
-      const wrap = document.getElementById('orgPollOptionsInputs');
-      if (!wrap) return;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-2';
-      row.innerHTML = `
-        <input type="text" value="${esc(value)}" placeholder="Вариант ответа"
-          class="org-poll-opt flex-1 px-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2.5 py-2 rounded-xl bg-surface hover:bg-racingRed/20 border subtle-border text-slate-400 hover:text-racingRed text-xs font-bold transition-colors" title="Удалить">×</button>
-      `;
-      wrap.appendChild(row);
-    }
-
-    function renderOrgPollResults() {
-      const resEl = document.getElementById('orgPollResults');
-      if (!resEl) return;
-      const total = pilotPoll.options.reduce((sum, o) => sum + (o.votes || 0), 0);
-      if (!pilotPoll.options.length) {
-        resEl.innerHTML = '<div class="text-slate-500">Нет вариантов ответа</div>';
-        return;
-      }
-      resEl.innerHTML = pilotPoll.options.map(o => {
-        const pct = total ? Math.round(((o.votes || 0) / total) * 100) : 0;
-        return `
-          <div class="flex items-center justify-between gap-2">
-            <span class="truncate">${esc(o.label)}</span>
-            <span class="tabular-nums text-slate-400 shrink-0">${o.votes || 0} (${pct}%)</span>
-          </div>`;
-      }).join('') + `<div class="text-[11px] text-slate-500 pt-1">Всего голосов: ${total}</div>`;
-    }
-
-    async function publishNewPoll() {
-      const statusEl = document.getElementById('orgPollStatus');
-      const question = document.getElementById('orgPollQuestionInput').value.trim();
-      const labels = Array.from(document.querySelectorAll('.org-poll-opt'))
-        .map(el => el.value.trim())
-        .filter(Boolean);
-
-      if (!question || labels.length < 2) {
-        statusEl.textContent = 'Нужен вопрос и хотя бы 2 варианта';
-        statusEl.className = 'text-[11px] font-semibold text-racingRed';
-        return;
-      }
-
-      const newId = 'poll_' + Date.now();
-      const options = labels.map((label, i) => ({ id: 'opt_' + (i + 1), label }));
-
-      if (sb) {
-        await sb.from('polls').update({ is_active: false }).eq('is_active', true);
-        const { error } = await sb.from('polls').insert({
-          id: newId,
-          question,
-          options,
-          is_active: true
-        });
-        if (error) {
-          statusEl.textContent = 'Ошибка: проверьте права админа (Шаг 8 SQL)';
-          statusEl.className = 'text-[11px] font-semibold text-racingRed';
-          return;
-        }
-      }
-
-      pilotPoll = {
-        id: newId,
-        question,
-        options: options.map(o => ({ ...o, votes: 0 })),
-        votedBy: {}
-      };
-      saveJson(STORAGE_KEYS.poll, pilotPoll);
-      renderOrgPollResults();
-      statusEl.textContent = 'Опрос опубликован!';
-      statusEl.className = 'text-[11px] font-semibold text-emerald-400';
-      setTimeout(() => { statusEl.textContent = ''; }, 3000);
-    }
-
-    // МОДЕРАЦИЯ ПРОФИЛЕЙ ПО ПОЛЯМ (ДЛЯ ОРГАНИЗАТОРА)
-    function statusMiniBadge(st) {
-      if (st === 'approved') return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Одобрено</span>';
-      if (st === 'rejected') return '<span class="px-1.5 py-0.5 rounded bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold">Отклонено</span>';
-      return '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold">На проверке</span>';
-    }
-
-    function fieldModRow(profileId, fieldKey, label, valueHtml, currentSt) {
-      return `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-card border subtle-border">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</span>
-              ${statusMiniBadge(currentSt)}
-            </div>
-            <div class="text-xs text-slate-200 break-words">${valueHtml}</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="moderateField('${profileId}', '${fieldKey}', 'approved')"
-              class="px-2.5 py-1 rounded-lg ${currentSt === 'approved' ? 'bg-emerald-600 text-white' : 'bg-surface hover:bg-emerald-600/30 text-emerald-300'} border border-emerald-500/30 text-[11px] font-bold transition-colors">
-              Одобрить
-            </button>
-            <button type="button" onclick="moderateField('${profileId}', '${fieldKey}', 'rejected')"
-              class="px-2.5 py-1 rounded-lg ${currentSt === 'rejected' ? 'bg-racingRed text-white' : 'bg-surface hover:bg-racingRed/30 text-racingRed'} border border-racingRed/30 text-[11px] font-bold transition-colors">
-              Отклонить
-            </button>
-          </div>
-        </div>`;
-    }
-
-    async function loadModerationProfiles() {
-      const wrap = document.getElementById('orgModerationList');
-      if (!wrap) return;
-      if (!sb) {
-        wrap.innerHTML = '<div class="text-xs text-slate-400">Supabase не подключён.</div>';
-        return;
-      }
-      wrap.innerHTML = '<div class="text-xs text-slate-400">Загрузка профилей…</div>';
-      const { data, error } = await sb.from('profiles').select('*').order('updated_at', { ascending: false });
-      if (error) {
-        wrap.innerHTML = `<div class="text-xs text-racingRed">Ошибка загрузки: ${esc(error.message)}</div>`;
-        return;
-      }
-      if (!Array.isArray(data) || !data.length) {
-        wrap.innerHTML = '<div class="text-xs text-slate-400 bg-bgBase border subtle-border rounded-xl p-4">Пока нет зарегистрированных профилей пилотов.</div>';
-        return;
-      }
-
-      moderationCache = {};
-      wrap.innerHTML = data.map(p => {
-        moderationCache[p.id] = p;
-        const fs = getFieldStatuses(p);
-        const classes = String(p.cls || '').split(',').map(c => c.trim()).filter(Boolean)
-          .map(c => `<span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[10px] font-semibold text-blue-300">${esc(c)}</span>`).join(' ');
-        const photoHtml = p.photo_url
-          ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-16 h-16 rounded-xl object-cover border subtle-border" />`
-          : '<span class="text-slate-500">Фото не загружено</span>';
-
-        return `
-          <div class="bg-bgBase border subtle-border rounded-xl p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div class="text-xs font-bold text-white">${esc(p.name || 'Без имени')}</div>
-              <div class="flex flex-wrap gap-1">${classes}</div>
-            </div>
-            ${fieldModRow(p.id, 'name', 'Имя и фамилия', esc(p.name || '—'), fs.name)}
-            ${fieldModRow(p.id, 'car', 'Автомобиль', esc(p.car || '—'), fs.car)}
-            ${fieldModRow(p.id, 'bio', 'О себе', esc(p.bio || '—'), fs.bio)}
-            ${fieldModRow(p.id, 'photo', 'Фотография', photoHtml, fs.photo)}
-          </div>`;
-      }).join('');
-    }
-
-    async function moderateField(id, fieldKey, newStatus) {
-      if (!sb) return;
-      const p = moderationCache[id];
-      const fs = getFieldStatuses(p);
-      fs[fieldKey] = newStatus;
-      const overall = computeOverallStatus(fs);
-
-      const { error } = await sb.from('profiles')
-        .update({ field_statuses: fs, status: overall })
-        .eq('id', id);
-
-      if (error) {
-        alert('Ошибка модерации: ' + error.message);
-        return;
-      }
-      await loadModerationProfiles();
-    }
-
     async function loadPollFromSupabase() {
       if (!sb) return;
-      const { data: activePoll } = await sb
-        .from('polls')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
+      const { data: activePoll } = await sb.from('polls').select('*').eq('is_active', true).order('created_at', { ascending: false }).limit(1).maybeSingle();
       if (activePoll && Array.isArray(activePoll.options) && activePoll.options.length) {
-        pilotPoll = {
-          id: activePoll.id,
-          question: activePoll.question,
-          options: activePoll.options.map(o => ({ id: o.id, label: o.label, votes: 0 })),
-          votedBy: {}
-        };
+        pilotPoll = { id: activePoll.id, question: activePoll.question, options: activePoll.options.map(o => ({ id: o.id, label: o.label, votes: 0 })), votedBy: {} };
       }
-
       const { data } = await sb.from('poll_votes').select('option_id, user_id').eq('poll_id', pilotPoll.id);
       if (!Array.isArray(data)) return;
       pilotPoll.options.forEach(o => { o.votes = 0; });
@@ -932,10 +529,7 @@
     async function votePilotPoll(optionId) {
       if (authUser?.role !== 'pilot' || !authUser.id) return;
       if (sb) {
-        await sb.from('poll_votes').upsert(
-          { poll_id: pilotPoll.id, option_id: optionId, user_id: authUser.id },
-          { onConflict: 'poll_id,user_id' }
-        );
+        await sb.from('poll_votes').upsert({ poll_id: pilotPoll.id, option_id: optionId, user_id: authUser.id }, { onConflict: 'poll_id,user_id' });
         await loadPollFromSupabase();
       }
       renderPilotPoll();
@@ -964,9 +558,7 @@
     }
 
     async function logoutAuth() {
-      if (sb) {
-        try { await sb.auth.signOut(); } catch {}
-      }
+      if (sb) { try { await sb.auth.signOut(); } catch {} }
       authUser = null;
       currentProfile = null;
       try { localStorage.removeItem(STORAGE_KEYS.session); } catch {}
@@ -976,51 +568,31 @@
     async function renderAuthView() {
       const loginView = document.getElementById('authLoginView');
       const pilotView = document.getElementById('pilotCabinetView');
-      const orgView = document.getElementById('orgCabinetView');
-      loginView.classList.add('hidden');
-      pilotView.classList.add('hidden');
-      orgView.classList.add('hidden');
-
-      if (!authUser) {
+      if (!authUser || authUser.role !== 'pilot') {
         loginView.classList.remove('hidden');
+        pilotView.classList.add('hidden');
         return;
       }
 
-      if (authUser.role === 'pilot') {
-        let acc = {
-          name: authUser.name || '',
-          car: '',
-          cls: 'Анлим',
-          bio: '',
-          photo_url: '',
-          status: 'pending',
-          field_statuses: { ...DEFAULT_FIELD_STATUSES }
-        };
-        if (sb && authUser.id) {
-          const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-          if (data) acc = data;
-          await loadPollFromSupabase();
-        }
-        currentProfile = acc;
-        const fs = getFieldStatuses(acc);
-        document.getElementById('pilotProfileName').value = acc.name || '';
-        document.getElementById('pilotProfileCar').value = acc.car || '';
-        renderClassCheckboxes(acc.cls || 'Анлим');
-        document.getElementById('pilotProfileBio').value = acc.bio || '';
-        document.getElementById('pilotProfileSavedMsg').textContent = '';
-        renderPilotFieldBadges(fs);
-        updateModerationBadge(acc.status || 'pending', fs);
-        renderPilotAvatar({ ...acc, login: authUser.login });
-        renderPilotPoll();
-        pilotView.classList.remove('hidden');
-        return;
+      loginView.classList.add('hidden');
+      let acc = { name: authUser.name || '', car: '', cls: 'Анлим', bio: '', photo_url: '', status: 'pending', field_statuses: { ...DEFAULT_FIELD_STATUSES } };
+      if (sb && authUser.id) {
+        const { data } = await sb.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
+        if (data) acc = data;
+        await loadPollFromSupabase();
       }
-
-      document.getElementById('orgCabinetLogin').textContent = `Панель организатора · ${authUser.name}`;
-      orgView.classList.remove('hidden');
-      await loadPollFromSupabase();
-      renderOrgPollEditor();
-      await loadModerationProfiles();
+      currentProfile = acc;
+      const fs = getFieldStatuses(acc);
+      document.getElementById('pilotProfileName').value = acc.name || '';
+      document.getElementById('pilotProfileCar').value = acc.car || '';
+      renderClassCheckboxes(acc.cls || 'Анлим');
+      document.getElementById('pilotProfileBio').value = acc.bio || '';
+      document.getElementById('pilotProfileSavedMsg').textContent = '';
+      renderPilotFieldBadges(fs);
+      updateModerationBadge(acc.status || 'pending', fs);
+      renderPilotAvatar({ ...acc, login: authUser.login });
+      renderPilotPoll();
+      pilotView.classList.remove('hidden');
     }
 
     window.addEventListener('DOMContentLoaded', renderAuthView);
