@@ -161,13 +161,20 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-white">Модерация профилей пилотов</h2>
-                <p class="text-[11px] text-slate-400">Одобряйте или отклоняйте каждое поле отдельно (Имя, Авто, О себе, Фото)</p>
+                <p class="text-[11px] text-slate-400">Нажмите на пилота, чтобы раскрыть поля для проверки</p>
               </div>
               <button type="button" onclick="loadModerationProfiles()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-[#232B3D] border subtle-border text-[11px] font-semibold text-white transition-colors">
                 Обновить
               </button>
             </div>
-            <div id="orgModerationList" class="space-y-3"></div>
+            <!-- Фильтры очереди модерации -->
+            <div id="orgModFilterTabs" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-mod-filter="pending" onclick="setModFilter('pending')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors">На модерации</button>
+              <button type="button" data-mod-filter="approved" onclick="setModFilter('approved')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors">Опубликованы</button>
+              <button type="button" data-mod-filter="hidden" onclick="setModFilter('hidden')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors">Скрытые</button>
+              <button type="button" data-mod-filter="all" onclick="setModFilter('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors">Все</button>
+            </div>
+            <div id="orgModerationList" class="space-y-2.5"></div>
           </div>
 
           <!-- Рабочие Google Таблицы -->
@@ -226,6 +233,9 @@
     let authUser = loadJson(STORAGE_KEYS.session, null);
     let pilotPoll = loadJson(STORAGE_KEYS.poll, DEFAULT_POLL);
     let moderationCache = {};
+    let moderationList = [];
+    let currentModFilter = 'pending';
+    let expandedProfileId = null;
 
     function showAuthError(msg) {
       const el = document.getElementById('authErrorMsg');
@@ -449,27 +459,144 @@
       }
 
       moderationCache = {};
-      wrap.innerHTML = data.map(p => {
-        moderationCache[p.id] = p;
+      moderationList = data;
+      data.forEach(p => { moderationCache[p.id] = p; });
+      renderModerationList();
+    }
+
+    function setModFilter(filter) {
+      currentModFilter = filter;
+      expandedProfileId = null;
+      renderModerationList();
+    }
+
+    function toggleProfileAccordion(id) {
+      expandedProfileId = expandedProfileId === id ? null : id;
+      renderModerationList();
+    }
+
+    function profileNeedsModeration(p) {
+      if (p.status === 'hidden') return false;
+      const fs = getFieldStatuses(p);
+      return p.status === 'pending' || Object.values(fs).some(v => v === 'pending');
+    }
+
+    function renderModerationList() {
+      const wrap = document.getElementById('orgModerationList');
+      if (!wrap) return;
+
+      const pendingCount = moderationList.filter(profileNeedsModeration).length;
+      const approvedCount = moderationList.filter(p => p.status === 'approved' && !profileNeedsModeration(p)).length;
+      const hiddenCount = moderationList.filter(p => p.status === 'hidden').length;
+
+      document.querySelectorAll('#orgModFilterTabs [data-mod-filter]').forEach(btn => {
+        const key = btn.dataset.modFilter;
+        const active = key === currentModFilter;
+        const labelMap = {
+          pending: `На модерации (${pendingCount})`,
+          approved: `Опубликованы (${approvedCount})`,
+          hidden: `Скрытые (${hiddenCount})`,
+          all: `Все (${moderationList.length})`
+        };
+        btn.textContent = labelMap[key] || key;
+        btn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ' +
+          (active
+            ? 'bg-cobalt text-white border-cobalt'
+            : 'bg-bgBase text-slate-400 subtle-border hover:text-white hover:border-slate-500');
+      });
+
+      const filtered = moderationList.filter(p => {
+        if (currentModFilter === 'pending') return profileNeedsModeration(p);
+        if (currentModFilter === 'approved') return p.status === 'approved' && !profileNeedsModeration(p);
+        if (currentModFilter === 'hidden') return p.status === 'hidden';
+        return true;
+      });
+
+      if (!filtered.length) {
+        const emptyText = currentModFilter === 'pending'
+          ? 'Нет профилей, ожидающих модерации.'
+          : (currentModFilter === 'hidden' ? 'Нет скрытых профилей.' : 'В этой категории пока пусто.');
+        wrap.innerHTML = `<div class="text-xs text-slate-400 bg-bgBase border subtle-border rounded-xl p-4">${emptyText}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = filtered.map(p => {
         const fs = getFieldStatuses(p);
+        const isOpen = expandedProfileId === p.id;
+        const isHidden = p.status === 'hidden';
+        const needsCheck = profileNeedsModeration(p);
         const classes = String(p.cls || '').split(',').map(c => c.trim()).filter(Boolean)
           .map(c => `<span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[10px] font-semibold text-blue-300">${esc(c)}</span>`).join(' ');
+        const thumb = p.photo_url
+          ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-11 h-11 rounded-xl object-cover border subtle-border shrink-0" />`
+          : `<div class="w-11 h-11 rounded-xl bg-cobalt/15 border border-cobalt/30 flex items-center justify-center text-cobalt font-extrabold text-sm shrink-0">${esc((p.name || 'П').charAt(0).toUpperCase())}</div>`;
         const photoHtml = p.photo_url
           ? `<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" class="w-16 h-16 rounded-xl object-cover border subtle-border" />`
           : '<span class="text-slate-500">Фото не загружено</span>';
 
+        const stateBadge = isHidden
+          ? '<span class="px-1.5 py-0.5 rounded bg-slate-500/20 border border-slate-400/40 text-slate-300 text-[10px] font-bold">Скрыт</span>'
+          : (needsCheck
+            ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold">Ожидает</span>'
+            : (p.status === 'approved'
+              ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">Опубликован</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-racingRed/15 border border-racingRed/40 text-racingRed text-[10px] font-bold">Отклонён</span>'));
+
         return `
-          <div class="bg-bgBase border subtle-border rounded-xl p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div class="text-xs font-bold text-white">${esc(p.name || 'Без имени')}</div>
-              <div class="flex flex-wrap gap-1">${classes}</div>
-            </div>
-            ${fieldModRow(p.id, 'name', 'Имя и фамилия', esc(p.name || '—'), fs.name)}
-            ${fieldModRow(p.id, 'car', 'Автомобиль', esc(p.car || '—'), fs.car)}
-            ${fieldModRow(p.id, 'bio', 'О себе', esc(p.bio || '—'), fs.bio)}
-            ${fieldModRow(p.id, 'photo', 'Фотография', photoHtml, fs.photo)}
+          <div class="bg-bgBase border ${isOpen ? 'border-cobalt/50' : 'subtle-border'} rounded-xl overflow-hidden transition-colors">
+            <button type="button" onclick="toggleProfileAccordion('${p.id}')"
+              class="w-full p-3 flex items-center justify-between gap-3 hover:bg-surface/40 transition-colors text-left">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                ${thumb}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-bold text-white truncate">${esc(p.name || 'Без имени')}</span>
+                    ${stateBadge}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1 mt-1">${classes}</div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-white' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            ${isOpen ? `
+            <div class="px-3.5 pb-3.5 pt-2 border-t subtle-border space-y-2">
+              ${fieldModRow(p.id, 'name', 'Имя и фамилия', esc(p.name || '—'), fs.name)}
+              ${fieldModRow(p.id, 'car', 'Автомобиль', esc(p.car || '—'), fs.car)}
+              ${fieldModRow(p.id, 'bio', 'О себе', esc(p.bio || '—'), fs.bio)}
+              ${fieldModRow(p.id, 'photo', 'Фотография', photoHtml, fs.photo)}
+              <div class="pt-2 flex flex-wrap items-center justify-end gap-2">
+                ${isHidden ? `
+                  <button type="button" onclick="toggleHideProfile('${p.id}', false)"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition-colors">
+                    Вернуть на сайт
+                  </button>
+                ` : `
+                  <button type="button" onclick="toggleHideProfile('${p.id}', true)"
+                    class="px-3 py-1.5 rounded-lg bg-surface hover:bg-racingRed/20 border subtle-border hover:border-racingRed/40 text-slate-300 hover:text-racingRed text-[11px] font-bold transition-colors">
+                    Скрыть профиль
+                  </button>
+                `}
+              </div>
+            </div>` : ''}
           </div>`;
       }).join('');
+    }
+
+    async function toggleHideProfile(id, shouldHide) {
+      if (!sb) return;
+      const p = moderationCache[id];
+      const fs = getFieldStatuses(p);
+      const nextStatus = shouldHide ? 'hidden' : computeOverallStatus(fs);
+
+      const { error } = await sb.from('profiles')
+        .update({ status: nextStatus })
+        .eq('id', id);
+
+      if (error) { alert('Ошибка изменения видимости: ' + error.message); return; }
+      await loadModerationProfiles();
     }
 
     async function moderateField(id, fieldKey, newStatus) {
