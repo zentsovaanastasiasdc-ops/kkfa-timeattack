@@ -592,8 +592,11 @@
         url: window.location.href
       };
       const label = document.getElementById('shareBtnLabel');
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
-      if (navigator.share) {
+      // Системное меню отправки вызываем только на телефонах/планшетах,
+      // чтобы на Windows не появлялось пустое окно с ошибкой
+      if (isMobile && navigator.share) {
         try {
           await navigator.share(shareData);
           return;
@@ -606,7 +609,7 @@
         await navigator.clipboard.writeText(window.location.href);
         if (label) {
           const old = label.textContent;
-          label.textContent = 'Скопировано!';
+          label.textContent = 'Ссылка скопирована!';
           setTimeout(() => { label.textContent = old; }, 2200);
         }
       } catch {
