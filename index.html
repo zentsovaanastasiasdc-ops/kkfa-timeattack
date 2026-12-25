@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TIME ATTACK.KKFA – 2026 | Официальный лайв-центр</title>
+  <title>TIME ATTACK.KKFA | Официальный лайв-центр</title>
+  <!-- Open Graph / Превью для Telegram, VK, MAX -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TIME ATTACK.KKFA | Официальный лайв-центр" />
+  <meta property="og:description" content="Лайв-результаты этапов, общий зачёт сезона, расписание, регламент и профили пилотов Чемпионата и Кубка Краснодарского края по ралли-спринту." />
+  <meta property="og:url" content="https://zentsovaanastasiasdc-ops.github.io/kkfa-timeattack/index.html" />
+  <meta property="og:image" content="https://zentsovaanastasiasdc-ops.github.io/kkfa-timeattack/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TIME ATTACK.KKFA | Официальный лайв-центр" />
+  <meta name="twitter:description" content="Лайв-результаты, общий зачёт, расписание, регламент и профили пилотов." />
+  <meta name="twitter:image" content="https://zentsovaanastasiasdc-ops.github.io/kkfa-timeattack/og-preview.jpg" />
   <!-- Иконка вкладки (favicon) в виде секундомера в стиле логотипа KKFA -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='25' y='4' width='14' height='8' rx='2' fill='%231D63FF'/%3E%3Cline x1='48' y1='14' x2='55' y2='8' stroke='%23E63946' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='23' fill='%23F8FAFC' stroke='%230B0E14' stroke-width='5'/%3E%3Cline x1='32' y1='18' x2='32' y2='22' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='50' x2='32' y2='54' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='14' y1='36' x2='18' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='46' y1='36' x2='50' y2='36' stroke='%230B0E14' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='36' x2='44' y2='24' stroke='%23E63946' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='4' fill='%230B0E14'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
@@ -72,6 +82,23 @@
     }
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
+    }
+    /* Липкий столбец имени пилота на мобильных экранах */
+    @media (max-width: 768px) {
+      .sticky-driver {
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background-color: #121721;
+        box-shadow: 4px 0 10px -4px rgba(0, 0, 0, 0.65);
+      }
+      thead .sticky-driver {
+        background-color: #0E131B;
+        z-index: 20;
+      }
+      tr:hover .sticky-driver {
+        background-color: #1A202E;
+      }
     }
     @keyframes livePulse {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -174,6 +201,13 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="shareBtn" onclick="shareSite()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface hover:bg-[#232B3D] border subtle-border text-xs font-semibold text-slate-200 hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span id="shareBtnLabel">Поделиться</span>
+        </button>
+
         <button id="refreshBtn" onclick="refreshAllData()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs font-semibold text-white transition-colors">
           <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -228,7 +262,7 @@
             <thead>
               <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
                 <th class="py-3 px-3 text-center w-14">Место</th>
-                <th class="py-3 px-3">Пилот</th>
+                <th class="py-3 px-3 sticky-driver">Пилот</th>
                 <th class="py-3 px-3">Класс</th>
                 <th class="py-3 px-3">Автомобиль</th>
                 <th class="py-3 px-2 text-center whitespace-nowrap">1 этап</th>
@@ -267,7 +301,13 @@
       <div class="bg-card border subtle-border rounded-2xl overflow-hidden">
         <div class="px-4 py-2.5 border-b subtle-border flex items-center justify-between gap-2 bg-surface/60">
           <span id="stageTableTitle" class="text-xs font-bold text-slate-200">Результаты этапа</span>
-          <span id="stageCountBadge" class="text-[11px] text-slate-400 tabular-nums"></span>
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-fuchsia-300">
+              <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+              Лучший круг дня
+            </span>
+            <span id="stageCountBadge" class="text-[11px] text-slate-400 tabular-nums"></span>
+          </div>
         </div>
         <div class="overflow-x-auto custom-scroll">
           <table class="w-full text-left border-collapse min-w-[780px]">
@@ -275,7 +315,7 @@
               <tr class="border-b subtle-border text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-bgBase/50">
                 <th class="py-3 px-3 text-center w-14">Место</th>
                 <th class="py-3 px-2 text-center w-14">Ст.№</th>
-                <th class="py-3 px-3">Пилот</th>
+                <th class="py-3 px-3 sticky-driver">Пилот</th>
                 <th class="py-3 px-3">Класс</th>
                 <th class="py-3 px-3">Автомобиль</th>
                 <th class="py-3 px-2.5 text-center">СУ-1</th>
@@ -329,6 +369,23 @@
         </span>
       </div>
 
+      <!-- Подсказка для мобильных браузеров (особенно Safari на iPhone) -->
+      <div class="sm:hidden bg-cobalt/10 border border-cobalt/35 rounded-2xl p-3.5 flex flex-col gap-2.5">
+        <p class="text-xs text-blue-100 leading-snug">
+          На телефоне встроенный просмотр PDF может показывать не все страницы. Откройте документ целиком в браузере или скачайте его:
+        </p>
+        <div class="flex items-center gap-2">
+          <a id="regulationMobileOpenBtn" href="#" target="_blank" rel="noopener"
+            class="flex-1 text-center px-3 py-2 rounded-xl bg-cobalt hover:bg-cobaltHover text-xs font-bold text-white transition-colors">
+            Открыть PDF
+          </a>
+          <a id="regulationMobileDownloadBtn" href="#" download
+            class="flex-1 text-center px-3 py-2 rounded-xl bg-surface border subtle-border text-xs font-semibold text-slate-200 transition-colors">
+            Скачать
+          </a>
+        </div>
+      </div>
+
       <div id="regulationViewerWrap" class="bg-card border subtle-border rounded-2xl overflow-hidden">
         <iframe id="regulationFrame" src="" title="Предпросмотр регламента PDF"
           class="w-full h-[65vh] sm:h-[75vh] min-h-[420px] bg-bgBase border-0"></iframe>
@@ -369,6 +426,9 @@
             class="w-full pl-9 pr-3 py-2 rounded-xl bg-card border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500 transition-colors" />
         </div>
       </div>
+
+      <!-- Быстрая фильтрация по классам во вкладке «Пилот» -->
+      <div id="pilotsClassFilters" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pb-0.5 scroll-smooth"></div>
 
       <div id="publicPilotsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       <div id="publicPilotsEmpty" class="hidden bg-card border subtle-border rounded-2xl p-10 text-center space-y-1.5">
@@ -512,6 +572,7 @@
       activeStage: 'ФИНАЛ',
       seasonClass: 'Анлим',
       stageClass: 'Все',
+      pilotsClass: 'Все',
       isLive: false,
       lastSync: null,
       seasonRows: [...FALLBACK_SEASON_DATA],
@@ -522,7 +583,39 @@
     };
 
     // =============================================
-    // 4. НОРМАЛИЗАЦИЯ И ПАРСИНГ GOOGLE ТАБЛИЦ
+    // 4. КНОПКА «ПОДЕЛИТЬСЯ»
+    // =============================================
+    async function shareSite() {
+      const shareData = {
+        title: 'TIME ATTACK.KKFA | Официальный лайв-центр',
+        text: 'Лайв-результаты, общий зачёт сезона, расписание, регламент и профили пилотов TIME ATTACK.KKFA',
+        url: window.location.href
+      };
+      const label = document.getElementById('shareBtnLabel');
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        if (label) {
+          const old = label.textContent;
+          label.textContent = 'Скопировано!';
+          setTimeout(() => { label.textContent = old; }, 2200);
+        }
+      } catch {
+        prompt('Скопируйте ссылку на сайт:', window.location.href);
+      }
+    }
+
+    // =============================================
+    // 5. НОРМАЛИЗАЦИЯ И ПАРСИНГ GOOGLE ТАБЛИЦ
     // =============================================
     function clean(s) {
       return String(s ?? '')
@@ -531,6 +624,17 @@
         .replace(/[\r\n\t]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    // Парсинг времени круга (например "00:48,08" или "48.08") в секунды
+    function parseLapTime(str) {
+      const s = String(str ?? '').trim().replace(',', '.');
+      if (!s || s === '—' || s === '-') return Infinity;
+      const parts = s.split(':').map(Number);
+      if (parts.some(n => Number.isNaN(n))) return Infinity;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] || Infinity;
     }
 
     function detectClassFromText(text) {
@@ -786,7 +890,6 @@
       }
 
       try {
-        // Сбрасываем данные предыдущего сезона, чтобы при пустой таблице не оставались старые пилоты
         state.seasonRows = [];
         state.stageRows = {};
 
@@ -846,7 +949,7 @@
     }
 
     // =============================================
-    // 5. НАВИГАЦИЯ И ФИЛЬТРЫ
+    // 6. НАВИГАЦИЯ И ФИЛЬТРЫ
     // =============================================
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -892,6 +995,8 @@
       const actions = document.getElementById('regulationActions');
       const dlBtn = document.getElementById('regulationDownloadBtn');
       const openBtn = document.getElementById('regulationOpenBtn');
+      const mobOpenBtn = document.getElementById('regulationMobileOpenBtn');
+      const mobDlBtn = document.getElementById('regulationMobileDownloadBtn');
 
       if (!title) return;
       title.textContent = `Регламент сезона ${state.season}`;
@@ -914,10 +1019,15 @@
       dlBtn.href = file;
       dlBtn.setAttribute('download', file);
       openBtn.href = file;
+      if (mobOpenBtn) mobOpenBtn.href = file;
+      if (mobDlBtn) {
+        mobDlBtn.href = file;
+        mobDlBtn.setAttribute('download', file);
+      }
     }
 
     // =============================================
-    // 6. ПУБЛИЧНАЯ ВКЛАДКА «ПИЛОТ» (из Supabase)
+    // 7. ПУБЛИЧНАЯ ВКЛАДКА «ПИЛОТ» (из Supabase)
     // =============================================
     async function loadPublicPilots() {
       if (!sb) {
@@ -934,18 +1044,27 @@
       renderPublicPilots();
     }
 
+    function setPilotsClass(cls) {
+      state.pilotsClass = cls;
+      renderClassPills('pilotsClassFilters', cls, 'setPilotsClass', CLASS_FILTERS);
+      renderPublicPilots();
+    }
+
     function renderPublicPilots() {
       const grid = document.getElementById('publicPilotsGrid');
       const empty = document.getElementById('publicPilotsEmpty');
       if (!grid || !empty) return;
 
       const q = clean(document.getElementById('pilotsSearch')?.value || '');
-      const list = state.publicPilots.filter(p =>
-        !q ||
-        clean(p.name).includes(q) ||
-        clean(p.car).includes(q) ||
-        clean(p.cls).includes(q)
-      );
+      const selectedClass = clean(state.pilotsClass);
+      const list = state.publicPilots.filter(p => {
+        const matchClass = state.pilotsClass === 'Все' || clean(p.cls).includes(selectedClass);
+        const matchSearch = !q ||
+          clean(p.name).includes(q) ||
+          clean(p.car).includes(q) ||
+          clean(p.cls).includes(q);
+        return matchClass && matchSearch;
+      });
 
       if (!list.length) {
         grid.innerHTML = '';
@@ -1012,7 +1131,9 @@
     }
 
     function renderClassPills(containerId, current, fnName, filters = CLASS_FILTERS) {
-      document.getElementById(containerId).innerHTML = filters.map(cls => {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = filters.map(cls => {
         const active = clean(cls) === clean(current);
         const safeCls = cls.replace(/'/g, "\\'");
         return `<button onclick="${fnName}('${safeCls}')" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
@@ -1043,7 +1164,7 @@
     }
 
     // =============================================
-    // 7. ОТРИСОВКА ТАБЛИЦ
+    // 8. ОТРИСОВКА ТАБЛИЦ
     // =============================================
     function renderSeasonTable() {
       const q = clean(document.getElementById('seasonSearch').value || '');
@@ -1073,7 +1194,7 @@
       tbody.innerHTML = rows.map((r, i) => `
         <tr class="hover:bg-surface/60 transition-colors">
           <td class="py-3 px-3 text-center">${medalBadge(i + 1)}</td>
-          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${esc(r.driver)}</td>
+          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap sticky-driver">${esc(r.driver)}</td>
           <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[11px] font-semibold text-blue-300">${esc(r.cls)}</span></td>
           <td class="py-3 px-3 text-slate-300 text-xs">${esc(r.car)}</td>
           <td class="py-3 px-2 text-center text-xs text-slate-300 tabular-nums">${esc(r.e1)}</td>
@@ -1093,6 +1214,14 @@
       const source = hasStageData
         ? state.stageRows[state.activeStage]
         : (state.isLive ? [] : FALLBACK_STAGE_DATA);
+
+      // Находим абсолютный лучший круг дня среди всех участников этапа
+      let fastestDayTime = Infinity;
+      source.forEach(r => {
+        const t = parseLapTime(r.best);
+        if (t < fastestDayTime) fastestDayTime = t;
+      });
+
       let rows = source.filter(r =>
         (state.stageClass === 'Все' || clean(r.cls).includes(selectedClass)) &&
         (!q || clean(r.driver).includes(q) || clean(r.car).includes(q) || clean(r.num).includes(q))
@@ -1114,19 +1243,27 @@
       }
       empty.classList.add('hidden');
 
-      tbody.innerHTML = rows.map((r, i) => `
+      tbody.innerHTML = rows.map((r, i) => {
+        const isFastest = fastestDayTime < Infinity && parseLapTime(r.best) === fastestDayTime;
+        const bestCellClass = isFastest
+          ? 'text-fuchsia-300 font-extrabold'
+          : 'text-white font-bold';
+        return `
         <tr class="hover:bg-surface/60 transition-colors">
           <td class="py-3 px-3 text-center">${medalBadge(i + 1)}</td>
           <td class="py-3 px-2 text-center font-bold text-slate-300 tabular-nums">#${esc(r.num)}</td>
-          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap">${esc(r.driver)}</td>
+          <td class="py-3 px-3 font-semibold text-white whitespace-nowrap sticky-driver">${esc(r.driver)}</td>
           <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-surface border subtle-border text-[11px] font-semibold text-blue-300">${esc(r.cls)}</span></td>
           <td class="py-3 px-3 text-slate-300 text-xs">${esc(r.car)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su1)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su2)}</td>
           <td class="py-3 px-2.5 text-center text-xs text-slate-400 tabular-nums">${esc(r.su3)}</td>
-          <td class="py-3 px-3 text-right font-bold text-white tabular-nums">${esc(r.best)}</td>
+          <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ${bestCellClass}">
+            ${esc(r.best)}${isFastest ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-[9px] font-extrabold uppercase tracking-wide align-middle" title="Лучший круг дня">★</span>' : ''}
+          </td>
           <td class="py-3 px-4 text-right font-extrabold text-blue-400 tabular-nums">${esc(r.pts)}</td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     function renderSchedule() {
@@ -1167,6 +1304,7 @@
     function renderAll() {
       renderClassPills('seasonClassFilters', state.seasonClass, 'setSeasonClass', SEASON_CLASS_FILTERS);
       renderClassPills('stageClassFilters', state.stageClass, 'setStageClass', CLASS_FILTERS);
+      renderClassPills('pilotsClassFilters', state.pilotsClass, 'setPilotsClass', CLASS_FILTERS);
       renderSeasonTable();
       renderStageTable();
       renderSchedule();
@@ -1179,7 +1317,7 @@
     }
 
     // =============================================
-    // 8. СТАТУС АВТОРИЗАЦИИ В ШАПКЕ (из cabinet.html)
+    // 9. СТАТУС АВТОРИЗАЦИИ В ШАПКЕ (из cabinet.html)
     // =============================================
     function updateAuthButtonFromStorage() {
       const label = document.getElementById('authBtnLabel');
@@ -1206,6 +1344,7 @@
       renderStagePills();
       renderClassPills('seasonClassFilters', state.seasonClass, 'setSeasonClass', SEASON_CLASS_FILTERS);
       renderClassPills('stageClassFilters', state.stageClass, 'setStageClass', CLASS_FILTERS);
+      renderClassPills('pilotsClassFilters', state.pilotsClass, 'setPilotsClass', CLASS_FILTERS);
       renderSchedule();
       renderCalendar();
       renderAll();
