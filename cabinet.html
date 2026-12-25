@@ -85,58 +85,15 @@
         </div>
 
         <div class="p-5 sm:p-6 space-y-5">
-          <form id="pilotLoginForm" onsubmit="handlePilotLogin(event)" class="space-y-3.5">
-            <div class="flex items-center gap-3 text-xs sm:text-sm">
-              <button type="button" id="pilotModeLogin" onclick="setPilotAuthMode('login')" class="font-bold text-white border-b-2 border-cobalt pb-0.5">Вход</button>
-              <button type="button" id="pilotModeRegister" onclick="setPilotAuthMode('register')" class="font-semibold text-slate-400 hover:text-white pb-0.5">Регистрация</button>
-            </div>
+          <!-- Регистрация на грядущий этап -->
+          <div id="pilotRegCard" class="bg-bgBase border subtle-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Логин (или email)</label>
-              <input id="pilotLoginInput" type="text" required placeholder="Например: pilot_ivan"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
+              <h2 class="text-sm font-bold text-white">Регистрация на этап</h2>
+              <p id="pilotRegSubtitle" class="text-xs text-slate-400 mt-0.5">Проверяем статус регистрации…</p>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Пароль</label>
-              <input id="pilotPassInput" type="password" required placeholder="Введите пароль"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
-            </div>
-            <div id="pilotRegNameWrap" class="hidden">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Имя и фамилия</label>
-              <input id="pilotRegNameInput" type="text" placeholder="Иван Петров"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-bgBase border subtle-border focus:border-cobalt focus:outline-none text-sm text-white placeholder:text-slate-500" />
-            </div>
-            <p class="text-[11px] text-slate-400">После входа вы сможете загрузить фотографию, выбрать несколько классов, заполнить «О себе» и участвовать в опросах.</p>
-            <button id="pilotSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-cobalt hover:bg-cobaltHover text-sm font-bold text-white transition-colors">
-              Войти как пилот
-            </button>
-          </form>
-
-          <div id="authErrorMsg" class="hidden px-3 py-2 rounded-xl bg-racingRed/15 border border-racingRed/40 text-xs text-racingRed font-medium"></div>
-
-          <div class="pt-3 border-t subtle-border text-center">
-            <a href="admin.html" class="text-[11px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">
-              Вход для организатора →
-            </a>
+            <div id="pilotRegAction" class="shrink-0"></div>
           </div>
-        </div>
-      </section>
 
-      <!-- КАБИНЕТ ПИЛОТА -->
-      <section id="pilotCabinetView" class="hidden bg-card border subtle-border rounded-2xl overflow-hidden shadow-2xl">
-        <div class="px-5 sm:px-6 py-4 border-b subtle-border bg-surface/60 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-cobalt/15 border border-cobalt/35 text-blue-300 text-[10px] font-bold uppercase tracking-wider">Пилот</span>
-              <span id="pilotModerationBadge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold">На модерации</span>
-            </div>
-            <h1 class="text-base sm:text-lg font-bold text-white mt-0.5">Личный кабинет пилота</h1>
-          </div>
-          <button onclick="logoutAuth()" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surface border subtle-border text-xs font-bold text-slate-300 hover:text-white transition-colors">
-            Выйти
-          </button>
-        </div>
-
-        <div class="p-5 sm:p-6 space-y-5">
           <!-- Профиль и фото -->
           <div class="flex flex-col sm:flex-row items-start gap-4">
             <div class="shrink-0 flex flex-col items-center">
@@ -591,8 +548,43 @@
       renderPilotFieldBadges(fs);
       updateModerationBadge(acc.status || 'pending', fs);
       renderPilotAvatar({ ...acc, login: authUser.login });
+      await renderPilotRegistration();
       renderPilotPoll();
       pilotView.classList.remove('hidden');
+    }
+
+    async function renderPilotRegistration() {
+      const subtitle = document.getElementById('pilotRegSubtitle');
+      const action = document.getElementById('pilotRegAction');
+      if (!subtitle || !action) return;
+
+      let reg = { title: '', url: '' };
+      if (sb) {
+        const { data } = await sb
+          .from('settings')
+          .select('value')
+          .eq('key', 'stage_registration')
+          .maybeSingle();
+        if (data?.value) reg = data.value;
+      }
+
+      if (reg.url && /^https?:\/\//i.test(reg.url)) {
+        subtitle.textContent = reg.title || 'Приём заявок на ближайший этап открыт';
+        action.innerHTML = `
+          <a href="${esc(reg.url)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-racingRed hover:bg-racingRedHover text-xs sm:text-sm font-bold text-white transition-colors w-full sm:w-auto">
+            Зарегистрироваться на этап
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>`;
+      } else {
+        subtitle.textContent = 'Как только организатор откроет приём заявок, здесь появится кнопка';
+        action.innerHTML = `
+          <span class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-surface border subtle-border text-xs font-semibold text-slate-400">
+            Регистрация ещё не открыта
+          </span>`;
+      }
     }
 
     window.addEventListener('DOMContentLoaded', renderAuthView);
